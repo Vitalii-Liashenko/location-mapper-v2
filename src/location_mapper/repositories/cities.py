@@ -1,0 +1,22 @@
+from collections.abc import Iterable
+from dataclasses import asdict
+
+from sqlalchemy import Connection, text
+
+from location_mapper.domain.models import City
+from location_mapper.repositories.batching import execute_in_batches
+
+UPSERT = text("""
+    INSERT INTO city (id, name, name_ascii, country_iso_2_code, lat, lng)
+    VALUES (:id, :name, :name_ascii, :country_iso2_code, :lat, :lng)
+    ON CONFLICT (id) DO UPDATE SET
+        name = EXCLUDED.name,
+        name_ascii = EXCLUDED.name_ascii,
+        country_iso_2_code = EXCLUDED.country_iso_2_code,
+        lat = EXCLUDED.lat,
+        lng = EXCLUDED.lng
+""")
+
+
+def save_cities(connection: Connection, cities: Iterable[City]) -> None:
+    execute_in_batches(connection, UPSERT, (asdict(city) for city in cities))

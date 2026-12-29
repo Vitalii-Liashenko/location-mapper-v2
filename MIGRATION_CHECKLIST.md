@@ -37,7 +37,7 @@
 - [x] **4.1** Alembic і дві міграції (`country`, `city`, індекси, без foreign key). ✔ `upgrade head` і `downgrade base` проходять на порожній БД.
 - [x] **4.2** Скопіювати CSV з Java-проєкту (`C:\work\location-mapper\src\main\resources\data\`, `C:\work\location-mapper\src\test\resources\data\`). Парсер країн (модуль `csv`). ✔ Unit-тест; код Намібії лишається `"NA"`.
 - [x] **4.3** Парсер міст. ✔ Unit-тест на тестовому CSV, включно з порожніми значеннями та не-ASCII назвами.
-- [ ] **4.4** Репозиторії з upsert батчами по 1000. ✔ Інтеграційний тест з `testcontainers`: повторний upsert не дублює рядки.
+- [x] **4.4** Репозиторії з upsert батчами по 1000. ✔ Інтеграційний тест з `testcontainers`: повторний upsert не дублює рядки.
 - [ ] **4.5** Сервіс завантаження та два admin-ендпоінти (201). ✔ Перенесений `CsvDataLoaderServiceIntegrationTest` (`C:\work\location-mapper\src\test\java\com\liashenko\v\locationmapper\service\`) зелений.
 - [ ] **4.6** Завантажити повні CSV. ✔ Кількість рядків у БД збігається з Java-версією.
 

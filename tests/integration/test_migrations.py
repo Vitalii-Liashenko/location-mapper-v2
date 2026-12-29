@@ -1,28 +1,10 @@
-from collections.abc import Iterator
-from pathlib import Path
-
-import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Engine, create_engine, inspect
-from testcontainers.community.postgres import PostgresContainer
-
-ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
+from sqlalchemy import Engine, inspect
 
 
-@pytest.fixture
-def engine() -> Iterator[Engine]:
-    with PostgresContainer("postgres:15", driver="psycopg") as postgres:
-        engine = create_engine(postgres.get_connection_url())
-        yield engine
-        engine.dispose()
-
-
-def test_upgrade_and_downgrade_on_empty_database(engine: Engine) -> None:
-    config = Config(ALEMBIC_INI)
-    config.attributes["url"] = engine.url
-
-    command.upgrade(config, "head")
+def test_upgrade_and_downgrade_on_empty_database(engine: Engine, alembic_config: Config) -> None:
+    command.upgrade(alembic_config, "head")
 
     schema = inspect(engine)
     assert {"country", "city"} <= set(schema.get_table_names())
@@ -33,6 +15,6 @@ def test_upgrade_and_downgrade_on_empty_database(engine: Engine) -> None:
     }
     assert schema.get_foreign_keys("city") == []
 
-    command.downgrade(config, "base")
+    command.downgrade(alembic_config, "base")
 
     assert inspect(engine).get_table_names() == ["alembic_version"]
