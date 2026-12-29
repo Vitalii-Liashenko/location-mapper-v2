@@ -2,13 +2,14 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
-from location_mapper.api import matching
+from location_mapper.api import admin, matching
 from location_mapper.api.errors import validation_error_handler
 from location_mapper.config import get_settings
 
 app = FastAPI(title="location-mapper")
 app.add_exception_handler(RequestValidationError, validation_error_handler)  # type: ignore[arg-type]
 app.include_router(matching.router)
+app.include_router(admin.router)
 
 
 def run() -> None:

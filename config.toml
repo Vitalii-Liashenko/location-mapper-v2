@@ -6,3 +6,6 @@ db_host = "localhost"
 db_port = 5433
 db_name = "location_mapper"
 chroma_url = "http://localhost:8002"
+# Відносно теки, з якої запускається застосунок
+countries_csv_path = "data/country_code.csv"
+cities_csv_path = "data/worldcities.csv"

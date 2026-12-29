@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import SecretStr
 from pydantic_settings import (
@@ -19,6 +20,8 @@ class Settings(BaseSettings):
     db_port: int
     db_name: str
     chroma_url: str
+    countries_csv_path: Path
+    cities_csv_path: Path
 
     db_username: str
     db_password: SecretStr
