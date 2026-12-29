@@ -10,6 +10,7 @@ Java-проєкт `C:\work\location-mapper` є еталоном поведінк
 uv sync
 git config core.hooksPath .githooks    # один раз після клонування
 docker compose up -d                   # PostgreSQL 5433, Chroma 8002
+uv run alembic upgrade head            # схема БД
 uv run location-mapper                 # http://localhost:8082/docs
 uv run ruff format .
 uv run ruff check .

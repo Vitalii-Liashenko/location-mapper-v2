@@ -7,6 +7,7 @@ from pydantic_settings import (
     SettingsConfigDict,
     TomlConfigSettingsSource,
 )
+from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
@@ -14,12 +15,25 @@ class Settings(BaseSettings):
 
     app_host: str
     app_port: int
+    db_host: str
     db_port: int
+    db_name: str
     chroma_url: str
 
     db_username: str
     db_password: SecretStr
     openai_api_key: SecretStr
+
+    @property
+    def database_url(self) -> URL:
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.db_username,
+            password=self.db_password.get_secret_value(),
+            host=self.db_host,
+            port=self.db_port,
+            database=self.db_name,
+        )
 
     @classmethod
     def settings_customise_sources(

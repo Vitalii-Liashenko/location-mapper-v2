@@ -9,6 +9,7 @@ Python-версія location-mapper (навчальний проєкт).
 uv sync
 git config core.hooksPath .githooks   # pre-commit: без .env, формат, lint, типи, тести
 docker compose up -d
+uv run alembic upgrade head
 uv run location-mapper      # http://localhost:8082/docs
 ```
 
@@ -18,7 +19,7 @@ uv run location-mapper      # http://localhost:8082/docs
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
-uv run pytest
+uv run pytest   # інтеграційні тести потребують Docker
 ```
 
 PostgreSQL слухає порт 5433, Chroma 8002, щоб не конфліктувати з Java-версією.

@@ -2,5 +2,7 @@
 # Паролі та ключі тут не зберігаються: див. .env.example.
 app_host = "127.0.0.1"
 app_port = 8082
+db_host = "localhost"
 db_port = 5433
+db_name = "location_mapper"
 chroma_url = "http://localhost:8002"
