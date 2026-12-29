@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     db_port: int
     db_name: str
     chroma_url: str
+    embedding_model: str
     countries_csv_path: Path
     cities_csv_path: Path
 

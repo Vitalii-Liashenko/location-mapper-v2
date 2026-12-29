@@ -6,8 +6,23 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import Engine, create_engine
 from testcontainers.community.postgres import PostgresContainer
+from testcontainers.core.container import DockerContainer
+from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
+# Той самий образ, що й у docker-compose.yml
+CHROMA_IMAGE = "chromadb/chroma:1.5.9"
+
+
+@pytest.fixture(scope="session")
+def chroma_url() -> Iterator[str]:
+    container = (
+        DockerContainer(CHROMA_IMAGE)
+        .with_exposed_ports(8000)
+        .waiting_for(HttpWaitStrategy(8000, "/api/v2/heartbeat"))
+    )
+    with container:
+        yield f"http://{container.get_container_host_ip()}:{container.get_exposed_port(8000)}"
 
 
 @pytest.fixture(scope="session")
