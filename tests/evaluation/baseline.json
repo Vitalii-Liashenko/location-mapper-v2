@@ -1,0 +1,315 @@
+[
+  {
+    "id": "simple-kyiv",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "UA",
+          "cityName": "Kyiv",
+          "cityId": 1804382913,
+          "latitude": "50.4500",
+          "longitude": "30.5233",
+          "confidence": 1.0
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "simple-district",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "UA",
+          "cityName": "Lviv",
+          "cityId": 1804939658,
+          "latitude": "49.8425",
+          "longitude": "24.0322",
+          "confidence": 0.95
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "simple-non-ascii",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "DE",
+          "cityName": "Munich",
+          "cityId": 1276692352,
+          "latitude": "48.1375",
+          "longitude": "11.5750",
+          "confidence": 0.95
+        },
+        {
+          "countryIso2Code": "CH",
+          "cityName": "Munchenstein",
+          "cityId": 1756012839,
+          "latitude": "47.5186",
+          "longitude": "7.6174",
+          "confidence": 0.5
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "country-paris",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "FR",
+          "cityName": "Paris",
+          "cityId": 1250015082,
+          "latitude": "48.8567",
+          "longitude": "2.3522",
+          "confidence": 1.0
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "country-london-ca",
+    "status": 200,
+    "body": {
+      "matches": []
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "country-namibia",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "NA",
+          "cityName": "Windhoek",
+          "cityId": 1516802003,
+          "latitude": "-22.5700",
+          "longitude": "17.0836",
+          "confidence": 1.0
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "country-not-in-csv",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "XK",
+          "cityName": "Pristina",
+          "cityId": 1901760068,
+          "latitude": "42.6666",
+          "longitude": "21.1724",
+          "confidence": 1.0
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "ambiguous-springfield",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "US",
+          "cityName": "Springfield",
+          "cityId": 1840000466,
+          "latitude": "42.1155",
+          "longitude": "-72.5395",
+          "confidence": 0.95
+        },
+        {
+          "countryIso2Code": "US",
+          "cityName": "Springfield",
+          "cityId": 1840003765,
+          "latitude": "39.9300",
+          "longitude": "-83.7959",
+          "confidence": 0.95
+        },
+        {
+          "countryIso2Code": "US",
+          "cityName": "Springfield",
+          "cityId": 1840152388,
+          "latitude": "40.0986",
+          "longitude": "-75.2016",
+          "confidence": 0.95
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "ambiguous-san-jose",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "US",
+          "cityName": "San Jose",
+          "cityId": 1840021570,
+          "latitude": "37.3012",
+          "longitude": "-121.8480",
+          "confidence": 0.95
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "typo-kharkiv",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "UA",
+          "cityName": "Kharkiv",
+          "cityId": 1804588111,
+          "latitude": "49.9925",
+          "longitude": "36.2311",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "typo-san-francisco",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "US",
+          "cityName": "San Francisco",
+          "cityId": 1840021543,
+          "latitude": "37.7558",
+          "longitude": "-122.4449",
+          "confidence": 0.95
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "best-big-apple",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "US",
+          "cityName": "New York",
+          "cityId": 1840034016,
+          "latitude": "40.6943",
+          "longitude": "-73.9249",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "best-city-of-light",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "FR",
+          "cityName": "Paris",
+          "cityId": 1250015082,
+          "latitude": "48.8567",
+          "longitude": "2.3522",
+          "confidence": 1.0
+        }
+      ]
+    },
+    "fallbackUsed": true
+  },
+  {
+    "id": "best-nickname-off",
+    "status": 200,
+    "body": {
+      "matches": [
+        {
+          "countryIso2Code": "US",
+          "cityName": "New York",
+          "cityId": 1840034016,
+          "latitude": "40.6943",
+          "longitude": "-73.9249",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "unknown-fiction",
+    "status": 200,
+    "body": {
+      "matches": []
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "unknown-gibberish-best",
+    "status": 200,
+    "body": {
+      "matches": []
+    },
+    "fallbackUsed": true
+  },
+  {
+    "id": "invalid-blank-name",
+    "status": 400,
+    "body": {
+      "timestamp": "2026-12-29T15:29:18.858+00:00",
+      "status": 400,
+      "error": "Bad Request",
+      "path": "/api/locations/match"
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "invalid-long-name",
+    "status": 400,
+    "body": {
+      "timestamp": "2026-12-29T15:29:27.254+00:00",
+      "status": 400,
+      "error": "Bad Request",
+      "path": "/api/locations/match"
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "invalid-country-length",
+    "status": 400,
+    "body": {
+      "timestamp": "2026-12-29T15:29:35.102+00:00",
+      "status": 400,
+      "error": "Bad Request",
+      "path": "/api/locations/match"
+    },
+    "fallbackUsed": false
+  },
+  {
+    "id": "invalid-no-location",
+    "status": 500,
+    "body": {
+      "timestamp": "2026-12-29T15:29:42.965+00:00",
+      "status": 500,
+      "error": "Internal Server Error",
+      "path": "/api/locations/match"
+    },
+    "fallbackUsed": false
+  }
+]

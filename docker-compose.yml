@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:15
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-dev}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev}
+      POSTGRES_DB: location_mapper
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  chromadb:
+    image: chromadb/chroma:1.5.9
+    ports:
+      - "8002:8000"
+    volumes:
+      - chroma-data:/data
+
+volumes:
+  postgres-data:
+  chroma-data:

@@ -1,0 +1,307 @@
+[
+  {
+    "id": "simple-kyiv",
+    "category": "simple",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Kyiv",
+        "countryIso2Code": "UA"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "Kyiv"
+      }
+    }
+  },
+  {
+    "id": "simple-district",
+    "category": "simple",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Lviv",
+        "countryIso2Code": "UA"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "Downtown Lviv"
+      }
+    }
+  },
+  {
+    "id": "simple-non-ascii",
+    "category": "simple",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Munich",
+        "countryIso2Code": "DE"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "München"
+      }
+    }
+  },
+  {
+    "id": "country-paris",
+    "category": "country",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Paris",
+        "countryIso2Code": "FR"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "Paris",
+        "countryIso2Code": "FR"
+      }
+    }
+  },
+  {
+    "id": "country-london-ca",
+    "category": "country",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "London",
+        "countryIso2Code": "CA"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "London",
+        "countryIso2Code": "CA"
+      }
+    }
+  },
+  {
+    "id": "country-namibia",
+    "category": "country",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Windhoek",
+        "countryIso2Code": "NA"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "Windhoek",
+        "countryIso2Code": "NA"
+      }
+    }
+  },
+  {
+    "id": "country-not-in-csv",
+    "category": "country",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Pristina",
+        "countryIso2Code": "XK"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "Pristina",
+        "countryIso2Code": "XK"
+      }
+    }
+  },
+  {
+    "id": "ambiguous-springfield",
+    "category": "ambiguous",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "Springfield"
+      }
+    }
+  },
+  {
+    "id": "ambiguous-san-jose",
+    "category": "ambiguous",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "San Jose",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityName": "San Jose",
+        "countryIso2Code": "CR"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "San Jose"
+      }
+    }
+  },
+  {
+    "id": "typo-kharkiv",
+    "category": "typo",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Kharkiv",
+        "countryIso2Code": "UA"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "Kharkvi",
+        "countryIso2Code": "UA"
+      }
+    }
+  },
+  {
+    "id": "typo-san-francisco",
+    "category": "typo",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "San Francisco",
+        "countryIso2Code": "US"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "San Fransisco"
+      }
+    }
+  },
+  {
+    "id": "best-big-apple",
+    "category": "doYourBest",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "New York",
+        "countryIso2Code": "US"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "The Big Apple"
+      },
+      "options": {
+        "doYourBest": true
+      }
+    }
+  },
+  {
+    "id": "best-city-of-light",
+    "category": "doYourBest",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "Paris",
+        "countryIso2Code": "FR"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "City of Light"
+      },
+      "options": {
+        "doYourBest": true
+      }
+    }
+  },
+  {
+    "id": "best-nickname-off",
+    "category": "doYourBest-off",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityName": "New York",
+        "countryIso2Code": "US"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "The Big Apple"
+      }
+    }
+  },
+  {
+    "id": "unknown-fiction",
+    "category": "nonexistent",
+    "expectedStatus": 200,
+    "expectedCities": [],
+    "request": {
+      "location": {
+        "locationName": "Hogwarts"
+      }
+    }
+  },
+  {
+    "id": "unknown-gibberish-best",
+    "category": "nonexistent",
+    "expectedStatus": 200,
+    "expectedCities": [],
+    "request": {
+      "location": {
+        "locationName": "qwzxv plorbn"
+      },
+      "options": {
+        "doYourBest": true
+      }
+    }
+  },
+  {
+    "id": "invalid-blank-name",
+    "category": "invalid",
+    "expectedStatus": 400,
+    "expectedCities": [],
+    "request": {
+      "location": {
+        "locationName": "   "
+      }
+    }
+  },
+  {
+    "id": "invalid-long-name",
+    "category": "invalid",
+    "expectedStatus": 400,
+    "expectedCities": [],
+    "request": {
+      "location": {
+        "locationName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  },
+  {
+    "id": "invalid-country-length",
+    "category": "invalid",
+    "expectedStatus": 400,
+    "expectedCities": [],
+    "request": {
+      "location": {
+        "locationName": "Kyiv",
+        "countryIso2Code": "UKR"
+      }
+    }
+  },
+  {
+    "id": "invalid-no-location",
+    "category": "invalid",
+    "expectedStatus": 500,
+    "expectedCities": [],
+    "request": {}
+  }
+]
