@@ -1,4 +1,6 @@
 import uvicorn
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
@@ -14,4 +16,6 @@ app.include_router(admin.router)
 
 def run() -> None:
     settings = get_settings()
+    # Шлях відносний, як і config.toml: застосунок запускається з кореня проєкту
+    command.upgrade(Config("alembic.ini"), "head")
     uvicorn.run(app, host=settings.app_host, port=settings.app_port)

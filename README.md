@@ -9,8 +9,7 @@ Python-версія location-mapper (навчальний проєкт).
 uv sync
 git config core.hooksPath .githooks   # pre-commit: без .env, формат, lint, типи, тести
 docker compose up -d
-uv run alembic upgrade head
-uv run location-mapper      # http://localhost:8082/docs
+uv run location-mapper      # застосовує міграції, далі http://localhost:8082/docs
 ```
 
 ## Перевірки
