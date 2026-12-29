@@ -1,15 +1,16 @@
 import uvicorn
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 
+from location_mapper.api import matching
+from location_mapper.api.errors import validation_error_handler
 from location_mapper.config import get_settings
 
 app = FastAPI(title="location-mapper")
-
-
-@app.get("/ping")
-def ping() -> dict[str, str]:
-    return {"status": "ok"}
+app.add_exception_handler(RequestValidationError, validation_error_handler)  # type: ignore[arg-type]
+app.include_router(matching.router)
 
 
 def run() -> None:
-    uvicorn.run(app, host="127.0.0.1", port=get_settings().app_port)
+    settings = get_settings()
+    uvicorn.run(app, host=settings.app_host, port=settings.app_port)

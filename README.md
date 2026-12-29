@@ -9,7 +9,7 @@ Python-версія location-mapper (навчальний проєкт).
 uv sync
 git config core.hooksPath .githooks   # pre-commit: без .env, формат, lint, типи, тести
 docker compose up -d
-uv run location-mapper      # http://localhost:8080/docs
+uv run location-mapper      # http://localhost:8082/docs
 ```
 
 ## Перевірки
@@ -22,3 +22,6 @@ uv run pytest
 ```
 
 PostgreSQL слухає порт 5433, Chroma 8002, щоб не конфліктувати з Java-версією.
+
+Несекретні налаштування лежать у `config.toml`, секрети в `.env` (зразок у `.env.example`).
+Змінна середовища перекриває значення з файлу.
