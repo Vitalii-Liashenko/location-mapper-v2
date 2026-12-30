@@ -5,7 +5,7 @@ from typing import Any
 from sqlalchemy import Engine, event, text
 
 from location_mapper.domain.models import City, Country
-from location_mapper.repositories.cities import save_cities
+from location_mapper.repositories.cities import get_cities_by_ids, save_cities
 from location_mapper.repositories.countries import save_countries
 
 
@@ -80,3 +80,12 @@ def test_saving_nothing_is_allowed(migrated_engine: Engine) -> None:
         save_cities(connection, [])
 
     assert fetch(migrated_engine, "SELECT count(*) FROM city") == [(0,)]
+
+
+def test_get_cities_by_ids_skips_unknown(migrated_engine: Engine) -> None:
+    city = City(1, "São Paulo", "Sao Paulo", "BR", "-23.5504", "-46.6339")
+    with migrated_engine.begin() as connection:
+        save_cities(connection, [city])
+
+        assert get_cities_by_ids(connection, [1, 2]) == {1: city}
+        assert get_cities_by_ids(connection, []) == {}

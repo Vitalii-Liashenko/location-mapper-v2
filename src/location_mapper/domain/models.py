@@ -15,3 +15,9 @@ class City:
     country_iso2_code: str
     lat: str
     lng: str
+
+
+@dataclass(frozen=True)
+class MatchedCity:
+    city: City
+    confidence: float

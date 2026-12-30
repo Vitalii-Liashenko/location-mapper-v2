@@ -1,0 +1,121 @@
+from collections.abc import Iterable
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from langchain_core.embeddings import DeterministicFakeEmbedding
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.messages import BaseMessage
+from langchain_core.vectorstores import InMemoryVectorStore
+
+from location_mapper.dependencies import get_matching_service
+from location_mapper.domain.models import City
+from location_mapper.main import app
+from location_mapper.services.matching import MatchingService
+
+CITIES = {
+    1: City(1, "Київ", "Kyiv", "UA", "50.4500", "30.5233"),
+    2: City(2, "São Paulo", "Sao Paulo", "BR", "-23.5504", "-46.6339"),
+}
+NOTHING = "{}"
+KYIV = '{"matches": [{"cityId": 1, "confidence": 0.9}]}'
+SAO_PAULO = '{"matches": [{"cityId": 2, "confidence": 0.8}]}'
+VARIANTS = (
+    '{"variants": [{"city": "Kyiv", "countryIso2Code": "UA", "confidence": 0.9},'
+    ' {"city": "Sao Paulo", "countryIso2Code": "BR", "confidence": 0.5}]}'
+)
+
+
+class FakeLlm(FakeListChatModel):
+    """Віддає відповіді по черзі та запамʼятовує, що його питали."""
+
+    prompts: list[str] = []
+
+    def _call(self, messages: list[BaseMessage], *args: Any, **kwargs: Any) -> str:
+        self.prompts.append(messages[-1].text)
+        return super()._call(messages, *args, **kwargs)
+
+
+def find_cities(ids: Iterable[int]) -> dict[int, City]:
+    return {city_id: CITIES[city_id] for city_id in ids if city_id in CITIES}
+
+
+def make_service(llm: FakeLlm) -> MatchingService:
+    store = InMemoryVectorStore(DeterministicFakeEmbedding(size=8))
+    store.add_texts(["id=1, name=Kyiv"])
+    return MatchingService(store, llm, find_cities)
+
+
+def test_matches_keep_llm_order_and_get_city_data() -> None:
+    llm = FakeLlm(
+        responses=[
+            '{"matches": [{"cityId": 2, "confidence": 0.8}, {"cityId": 1, "confidence": 0.7}]}'
+        ]
+    )
+
+    matched = make_service(llm).match("Kyiv", "UA")
+
+    assert [(item.city, item.confidence) for item in matched] == [
+        (CITIES[2], 0.8),
+        (CITIES[1], 0.7),
+    ]
+    assert llm.prompts[0].endswith("Question: Location 'Kyiv' in country 'UA'\n")
+
+
+def test_unknown_city_id_from_llm_is_an_error() -> None:
+    llm = FakeLlm(responses=['{"matches": [{"cityId": 99, "confidence": 0.8}]}'])
+
+    with pytest.raises(KeyError):
+        make_service(llm).match("Kyiv")
+
+
+@pytest.mark.parametrize(("answer", "do_your_best"), [(KYIV, True), (NOTHING, False)])
+def test_fallback_is_not_called(answer: str, do_your_best: bool) -> None:
+    llm = FakeLlm(responses=[answer, VARIANTS])
+
+    make_service(llm).match("Kyiv", do_your_best=do_your_best)
+
+    assert len(llm.prompts) == 1
+
+
+def test_every_variant_is_searched_without_deduplication() -> None:
+    llm = FakeLlm(responses=[NOTHING, VARIANTS, KYIV, KYIV])
+
+    matched = make_service(llm).match("Mother of cities", do_your_best=True)
+
+    assert [item.city.id for item in matched] == [1, 1]
+    assert llm.prompts[1] == "Location 'Mother of cities'"
+    assert llm.prompts[2].endswith("Question: Location 'Kyiv' in country 'UA'\n")
+    assert llm.prompts[3].endswith("Question: Location 'Sao Paulo' in country 'BR'\n")
+
+
+@pytest.mark.parametrize("variants", [NOTHING, '{"variants": []}', '{"variants": null}'])
+def test_no_variants_gives_empty_result(variants: str) -> None:
+    llm = FakeLlm(responses=[NOTHING, variants])
+
+    assert make_service(llm).match("Atlantis", do_your_best=True) == []
+
+
+def test_endpoint_returns_city_data_with_ascii_name() -> None:
+    service = make_service(FakeLlm(responses=[SAO_PAULO]))
+    app.dependency_overrides[get_matching_service] = lambda: service
+    try:
+        response = TestClient(app).post(
+            "/api/locations/match", json={"location": {"locationName": "Sampa"}}
+        )
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "matches": [
+            {
+                "countryIso2Code": "BR",
+                "cityName": "Sao Paulo",
+                "cityId": 2,
+                "latitude": "-23.5504",
+                "longitude": "-46.6339",
+                "confidence": 0.8,
+            }
+        ]
+    }

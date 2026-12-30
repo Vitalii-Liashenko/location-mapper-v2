@@ -1,7 +1,16 @@
+from collections.abc import Callable, Iterable
+
 from langchain_core.documents import Document
+from langchain_core.language_models import BaseChatModel
 from langchain_core.vectorstores import VectorStore
 
+from location_mapper.domain.models import City, MatchedCity
+from location_mapper.llm.models import CityMatch, SearchResponse, VariantsResponse
+from location_mapper.llm.prompts import build_search_messages, build_variants_messages
+
 TOP_K = 3
+
+FindCities = Callable[[Iterable[int]], dict[int, City]]
 
 
 def build_query(location_name: str, country_iso2_code: str | None = None) -> str:
@@ -19,3 +28,47 @@ def find_candidates(
     Як і в Java-версії, код країни лише додається в текст запиту, а не фільтрує пошук.
     """
     return store.similarity_search(build_query(location_name, country_iso2_code), k=TOP_K)
+
+
+class MatchingService:
+    """Пошук кандидатів → вибір LLM → дані міст із PostgreSQL. Запити незалежні один від одного."""
+
+    def __init__(self, store: VectorStore, chat_model: BaseChatModel, find_cities: FindCities):
+        self._store = store
+        self._chat_model = chat_model
+        self._find_cities = find_cities
+
+    def match(
+        self,
+        location_name: str,
+        country_iso2_code: str | None = None,
+        do_your_best: bool = False,
+    ) -> list[MatchedCity]:
+        matches = self._search(location_name, country_iso2_code)
+        if do_your_best and not matches:
+            matches = self._search_variants(location_name, country_iso2_code)
+        if not matches:
+            return []
+
+        cities = self._find_cities({match.city_id for match in matches})
+        # Невідомий ID від LLM дає KeyError і 500, як у Java (виправляється в кроці 8.2)
+        return [MatchedCity(cities[match.city_id], match.confidence) for match in matches]
+
+    def _search(self, location_name: str, country_iso2_code: str | None) -> list[CityMatch]:
+        query = build_query(location_name, country_iso2_code)
+        candidates = find_candidates(self._store, location_name, country_iso2_code)
+        answer = self._chat_model.invoke(build_search_messages(query, candidates))
+        return SearchResponse.model_validate_json(answer.text).matches
+
+    def _search_variants(
+        self, location_name: str, country_iso2_code: str | None
+    ) -> list[CityMatch]:
+        """Fallback `doYourBest`: LLM пропонує міста, кожне з них знову проходить пошук."""
+        query = build_query(location_name, country_iso2_code)
+        answer = self._chat_model.invoke(build_variants_messages(query))
+        variants = VariantsResponse.model_validate_json(answer.text).variants
+        return [
+            match
+            for variant in variants
+            for match in self._search(variant.city, variant.country_iso2_code)
+        ]

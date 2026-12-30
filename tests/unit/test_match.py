@@ -1,13 +1,29 @@
+from collections.abc import Iterator
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
 from location_mapper.api.schemas import LocationMatchRequest
+from location_mapper.dependencies import get_matching_service
+from location_mapper.domain.models import City, MatchedCity
 from location_mapper.main import app
 
 client = TestClient(app)
 URL = "/api/locations/match"
+
+
+class StubService:
+    def match(self, *args: object) -> list[MatchedCity]:
+        city = City(1, "Kyiv", "Kyiv", "UA", "50.45", "30.5233")
+        return [MatchedCity(city, 0.99)]
+
+
+@pytest.fixture(autouse=True)
+def stub_service() -> Iterator[None]:
+    app.dependency_overrides[get_matching_service] = StubService
+    yield
+    app.dependency_overrides.clear()
 
 
 def test_valid_request_returns_camel_case() -> None:

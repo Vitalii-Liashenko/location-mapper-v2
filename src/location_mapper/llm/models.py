@@ -23,3 +23,21 @@ class SearchResponse(BaseModel):
     @classmethod
     def null_as_empty(cls, value: object) -> object:
         return [] if value is None else value
+
+
+class LocationVariant(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel)
+
+    city: str
+    country_iso2_code: str | None = None
+
+
+class VariantsResponse(BaseModel):
+    """Відповідь LLM на промпт `doYourBest`; `confidence` варіантів не використовується."""
+
+    variants: list[LocationVariant] = Field(default_factory=list)
+
+    @field_validator("variants", mode="before")
+    @classmethod
+    def null_as_empty(cls, value: object) -> object:
+        return [] if value is None else value
