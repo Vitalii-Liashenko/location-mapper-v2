@@ -11,6 +11,7 @@ def test_prompt_contains_candidates_and_query() -> None:
     assert message.type == "human"
     assert message.text.endswith("Context:id=1, name=Kyiv\n\nid=2\nQuestion: Location 'Kyiv'\n")
     assert '"cityId": 1840034016' in message.text
+    assert "return all of them" in message.text
     assert "{contents}" not in message.text
 
 

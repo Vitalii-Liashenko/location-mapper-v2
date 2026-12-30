@@ -14,7 +14,7 @@ from location_mapper.services.embedding import COUNTRY_CODE_METADATA_KEY
 
 logger = logging.getLogger(__name__)
 
-TOP_K = 3
+TOP_K = 5
 
 FindCities = Callable[[Iterable[int]], dict[int, City]]
 
@@ -35,7 +35,7 @@ def _without_store(inputs: dict[str, Any]) -> dict[str, Any]:
 def find_candidates(
     store: VectorStore, location_name: str, country_iso2_code: str | None = None
 ) -> list[Document]:
-    """Top 3 city documents with no similarity threshold; a country code limits them to it."""
+    """Top `TOP_K` city documents with no similarity threshold; a country code limits them to it."""
     query = build_query(location_name, country_iso2_code)
     if not country_iso2_code:
         return store.similarity_search(query, k=TOP_K)
@@ -74,7 +74,10 @@ class MatchingService:
         return self._with_cities(SearchResponse.model_validate_json(answer.text).matches)
 
     def _with_cities(self, matches: list[CityMatch]) -> list[MatchedCity]:
-        """Adds city data; matches with an ID that is not in the database are dropped."""
+        """Adds city data and sorts by descending confidence.
+
+        Matches with an ID that is not in the database are dropped.
+        """
         if not matches:
             return []
         cities = self._find_cities({match.city_id for match in matches})
@@ -83,7 +86,7 @@ class MatchingService:
             logger.warning("LLM returned unknown city IDs: %s", unknown)
         return [
             MatchedCity(cities[match.city_id], match.confidence)
-            for match in matches
+            for match in sorted(matches, key=lambda match: match.confidence, reverse=True)
             if match.city_id in cities
         ]
 

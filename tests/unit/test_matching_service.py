@@ -49,10 +49,10 @@ def make_service(llm: FakeLlm) -> MatchingService:
     return MatchingService(store, llm, find_cities)
 
 
-def test_matches_keep_llm_order_and_get_city_data() -> None:
+def test_matches_are_sorted_by_confidence_and_get_city_data() -> None:
     llm = FakeLlm(
         responses=[
-            '{"matches": [{"cityId": 2, "confidence": 0.8}, {"cityId": 1, "confidence": 0.7}]}'
+            '{"matches": [{"cityId": 1, "confidence": 0.7}, {"cityId": 2, "confidence": 0.8}]}'
         ]
     )
 

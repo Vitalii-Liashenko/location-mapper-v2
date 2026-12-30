@@ -2,7 +2,7 @@
 
 Maps free-form location names to cities.
 
-A request goes through: top-3 vector search in Chroma → LLM choice → city data from PostgreSQL.
+A request goes through: top-5 vector search in Chroma → LLM choice → city data from PostgreSQL.
 
 ## Requirements
 

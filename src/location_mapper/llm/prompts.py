@@ -8,6 +8,10 @@ Return a JSON array with objects containing matches.
 In case you can match the location to city id return city id from additional context in field \
 'cityId' and return your confidence about matching result in field 'confidence'.
 Confidence should be a number between 0 and 1, where 1 means you are 100% sure about the match.
+When you have multiple possible matches, return all of them with confidence for each match.
+Return every city from the context whose name or nameAscii matches the location name, \
+even if it is misspelled, \
+including cities in different countries and cities sharing the same name.
 Use the following pieces of context to answer the question at the end.
 If you don't know the answer, just send empty response. Don't try to make up an answer.
 
