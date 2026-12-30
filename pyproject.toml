@@ -10,6 +10,7 @@ dependencies = [
     "langchain-chroma>=1.2.0",
     "langchain-core>=1.9.8",
     "langchain-openai>=1.8.11",
+    "langsmith>=0.18.4",
     "psycopg[binary]>=3.3.11",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10",
@@ -40,7 +41,7 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "migrations", "scripts/evaluate.py"]
+files = ["src", "tests", "migrations", "scripts/evaluate.py", "scripts/evaluate_langsmith.py"]
 mypy_path = "scripts"
 plugins = ["pydantic.mypy"]
 

@@ -34,6 +34,20 @@ docker compose up -d                  # databases only
 uv run location-mapper                # applies migrations, then http://localhost:8082/docs
 ```
 
+## Tracing with LangSmith
+
+Optional. Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `.env` (the other `LANGSMITH_*`
+variables are in `.env.example`; `LANGSMITH_ENDPOINT` must match the region of your account).
+LangSmith reads them from the process environment, not from `.env`, so start the app with:
+
+```bash
+uv run --env-file .env location-mapper
+```
+
+Docker Compose passes them to the container itself. Each match request becomes one `match_location`
+trace with the candidate search and the model calls. Location names, prompts and model answers are
+sent to LangSmith.
+
 ## Loading data
 
 Once after the first start (the data stays in the volumes):

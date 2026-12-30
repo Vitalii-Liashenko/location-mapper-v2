@@ -1,9 +1,11 @@
 import logging
 from collections.abc import Callable, Iterable
+from typing import Any
 
 from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
 from langchain_core.vectorstores import VectorStore
+from langsmith import traceable
 
 from location_mapper.domain.models import City, MatchedCity
 from location_mapper.llm.models import CityMatch, SearchResponse, VariantsResponse
@@ -24,6 +26,12 @@ def build_query(location_name: str, country_iso2_code: str | None = None) -> str
     return query
 
 
+def _without_store(inputs: dict[str, Any]) -> dict[str, Any]:
+    """The store is a client object, not an input worth showing in a trace."""
+    return {name: value for name, value in inputs.items() if name != "store"}
+
+
+@traceable(run_type="retriever", process_inputs=_without_store)
 def find_candidates(
     store: VectorStore, location_name: str, country_iso2_code: str | None = None
 ) -> list[Document]:
@@ -44,6 +52,7 @@ class MatchingService:
         self._chat_model = chat_model
         self._find_cities = find_cities
 
+    @traceable(name="match_location")
     def match(
         self,
         location_name: str,
