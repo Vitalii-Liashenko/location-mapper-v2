@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Callable, Iterable
 
 from langchain_core.documents import Document
@@ -8,6 +9,8 @@ from location_mapper.domain.models import City, MatchedCity
 from location_mapper.llm.models import CityMatch, SearchResponse, VariantsResponse
 from location_mapper.llm.prompts import build_search_messages, build_variants_messages
 from location_mapper.services.embedding import COUNTRY_CODE_METADATA_KEY
+
+logger = logging.getLogger(__name__)
 
 TOP_K = 3
 
@@ -47,28 +50,37 @@ class MatchingService:
         country_iso2_code: str | None = None,
         do_your_best: bool = False,
     ) -> list[MatchedCity]:
-        matches = self._search(location_name, country_iso2_code)
-        if do_your_best and not matches:
-            matches = self._search_variants(location_name, country_iso2_code)
-        if not matches:
-            return []
+        matched = self._search(location_name, country_iso2_code)
+        if do_your_best and not matched:
+            matched = self._search_variants(location_name, country_iso2_code)
+        return matched
 
-        cities = self._find_cities({match.city_id for match in matches})
-        # Невідомий ID від LLM дає KeyError і 500, як у Java (виправляється в кроці 8.2)
-        return [MatchedCity(cities[match.city_id], match.confidence) for match in matches]
-
-    def _search(self, location_name: str, country_iso2_code: str | None) -> list[CityMatch]:
+    def _search(self, location_name: str, country_iso2_code: str | None) -> list[MatchedCity]:
         query = build_query(location_name, country_iso2_code)
         candidates = find_candidates(self._store, location_name, country_iso2_code)
         if not candidates:
             # Без контексту LLM могла б лише вигадати cityId
             return []
         answer = self._chat_model.invoke(build_search_messages(query, candidates))
-        return SearchResponse.model_validate_json(answer.text).matches
+        return self._with_cities(SearchResponse.model_validate_json(answer.text).matches)
+
+    def _with_cities(self, matches: list[CityMatch]) -> list[MatchedCity]:
+        """Додає дані міст; збіги з ID, якого немає в БД, відкидаються."""
+        if not matches:
+            return []
+        cities = self._find_cities({match.city_id for match in matches})
+        unknown = sorted({match.city_id for match in matches} - cities.keys())
+        if unknown:
+            logger.warning("LLM returned unknown city IDs: %s", unknown)
+        return [
+            MatchedCity(cities[match.city_id], match.confidence)
+            for match in matches
+            if match.city_id in cities
+        ]
 
     def _search_variants(
         self, location_name: str, country_iso2_code: str | None
-    ) -> list[CityMatch]:
+    ) -> list[MatchedCity]:
         """Fallback `doYourBest`: LLM пропонує міста, кожне з них знову проходить пошук."""
         query = build_query(location_name, country_iso2_code)
         answer = self._chat_model.invoke(build_variants_messages(query))

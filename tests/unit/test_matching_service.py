@@ -65,11 +65,25 @@ def test_matches_keep_llm_order_and_get_city_data() -> None:
     assert llm.prompts[0].endswith("Question: Location 'Kyiv' in country 'UA'\n")
 
 
-def test_unknown_city_id_from_llm_is_an_error() -> None:
-    llm = FakeLlm(responses=['{"matches": [{"cityId": 99, "confidence": 0.8}]}'])
+def test_unknown_city_id_from_llm_is_skipped() -> None:
+    llm = FakeLlm(
+        responses=[
+            '{"matches": [{"cityId": 99, "confidence": 0.9}, {"cityId": 1, "confidence": 0.8}]}'
+        ]
+    )
 
-    with pytest.raises(KeyError):
-        make_service(llm).match("Kyiv")
+    matched = make_service(llm).match("Kyiv")
+
+    assert [item.city.id for item in matched] == [1]
+
+
+def test_only_unknown_ids_count_as_nothing_found() -> None:
+    unknown = '{"matches": [{"cityId": 99, "confidence": 0.9}]}'
+    llm = FakeLlm(responses=[unknown, VARIANTS, KYIV, unknown])
+
+    matched = make_service(llm).match("Kyiv", do_your_best=True)
+
+    assert [item.city.id for item in matched] == [1]
 
 
 @pytest.mark.parametrize(("answer", "do_your_best"), [(KYIV, True), (NOTHING, False)])
