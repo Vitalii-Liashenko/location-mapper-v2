@@ -85,9 +85,18 @@ class MatchingService:
         query = build_query(location_name, country_iso2_code)
         answer = self._chat_model.invoke(build_variants_messages(query))
         variants = VariantsResponse.model_validate_json(answer.text).variants
-        return [
-            match
+        found = [
+            item
             for variant in variants
             # Країна із запиту важливіша за припущення LLM, інакше фільтр можна обійти
-            for match in self._search(variant.city, country_iso2_code or variant.country_iso2_code)
+            for item in self._search(variant.city, country_iso2_code or variant.country_iso2_code)
         ]
+        return _best_per_city(found)
+
+
+def _best_per_city(found: list[MatchedCity]) -> list[MatchedCity]:
+    """Кожне місто один раз, з найбільшим confidence; за спаданням confidence."""
+    best: dict[int, MatchedCity] = {}
+    for item in sorted(found, key=lambda item: item.confidence, reverse=True):
+        best.setdefault(item.city.id, item)
+    return list(best.values())

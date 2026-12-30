@@ -95,12 +95,12 @@ def test_fallback_is_not_called(answer: str, do_your_best: bool) -> None:
     assert len(llm.prompts) == 1
 
 
-def test_every_variant_is_searched_without_deduplication() -> None:
-    llm = FakeLlm(responses=[NOTHING, VARIANTS, KYIV, KYIV])
+def test_every_variant_is_searched() -> None:
+    llm = FakeLlm(responses=[NOTHING, VARIANTS, KYIV, SAO_PAULO])
 
     matched = make_service(llm).match("Mother of cities", do_your_best=True)
 
-    assert [item.city.id for item in matched] == [1, 1]
+    assert [item.city.id for item in matched] == [1, 2]
     assert llm.prompts[1] == "Location 'Mother of cities'"
     assert llm.prompts[2].endswith("Question: Location 'Kyiv' in country 'UA'\n")
     assert llm.prompts[3].endswith("Question: Location 'Sao Paulo' in country 'BR'\n")
@@ -153,3 +153,13 @@ def test_variants_are_searched_only_in_requested_country() -> None:
     # Другий варіант пропонує BR, але пошук лишається в UA
     assert "id=2" not in llm.prompts[3]
     assert llm.prompts[3].endswith("Question: Location 'Sao Paulo' in country 'UA'\n")
+
+
+def test_variant_results_are_deduplicated_and_sorted_by_confidence() -> None:
+    first = '{"matches": [{"cityId": 2, "confidence": 0.4}, {"cityId": 1, "confidence": 0.6}]}'
+    second = '{"matches": [{"cityId": 2, "confidence": 0.95}]}'
+    llm = FakeLlm(responses=[NOTHING, VARIANTS, first, second])
+
+    matched = make_service(llm).match("Mother of cities", do_your_best=True)
+
+    assert [(item.city.id, item.confidence) for item in matched] == [(2, 0.95), (1, 0.6)]
