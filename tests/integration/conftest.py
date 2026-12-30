@@ -10,7 +10,7 @@ from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
-# Той самий образ, що й у docker-compose.yml
+# The same image as in docker-compose.yml
 CHROMA_IMAGE = "chromadb/chroma:1.5.9"
 
 
@@ -27,7 +27,7 @@ def chroma_url() -> Iterator[str]:
 
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:
-    """Один контейнер PostgreSQL на весь прогін; база спочатку порожня."""
+    """One PostgreSQL container for the whole run; the database starts empty."""
     with PostgresContainer("postgres:15", driver="psycopg") as postgres:
         engine = create_engine(postgres.get_connection_url())
         yield engine
@@ -43,7 +43,7 @@ def alembic_config(engine: Engine) -> Config:
 
 @pytest.fixture
 def migrated_engine(engine: Engine, alembic_config: Config) -> Iterator[Engine]:
-    """База зі схемою; після тесту схема видаляється разом із даними."""
+    """Database with the schema; after the test the schema is dropped together with the data."""
     command.upgrade(alembic_config, "head")
     yield engine
     command.downgrade(alembic_config, "base")

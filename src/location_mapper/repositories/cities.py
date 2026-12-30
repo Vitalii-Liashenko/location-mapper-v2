@@ -29,6 +29,6 @@ def save_cities(connection: Connection, cities: Iterable[City]) -> None:
 
 
 def get_cities_by_ids(connection: Connection, ids: Iterable[int]) -> dict[int, City]:
-    """Міста за ID; відсутніх у БД ID у результаті немає."""
+    """Cities by ID; IDs that are not in the database are absent from the result."""
     rows = connection.execute(SELECT_BY_IDS, {"ids": list(ids)})
     return {row.id: City(**row._asdict()) for row in rows}

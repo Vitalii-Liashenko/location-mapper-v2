@@ -16,6 +16,6 @@ app.include_router(admin.router)
 
 def run() -> None:
     settings = get_settings()
-    # Шлях відносний, як і config.toml: застосунок запускається з кореня проєкту
+    # A relative path, like config.toml: the app is started from the project root
     command.upgrade(Config("alembic.ini"), "head")
     uvicorn.run(app, host=settings.app_host, port=settings.app_port)

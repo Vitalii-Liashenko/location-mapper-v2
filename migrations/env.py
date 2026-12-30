@@ -10,7 +10,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
-# Тести передають URL своєї бази через attributes, інакше він береться з налаштувань
+# Tests pass the URL of their database through attributes, otherwise it comes from the settings
 url = config.attributes.get("url") or get_settings().database_url
 
 if context.is_offline_mode():

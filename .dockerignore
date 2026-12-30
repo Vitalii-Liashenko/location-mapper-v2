@@ -1,4 +1,4 @@
-# Усе виключено, крім потрібного для образу: так .env та інші локальні файли не потраплять у нього
+# Exclude everything except what the image needs, so .env and other local files never get into it
 *
 !pyproject.toml
 !uv.lock

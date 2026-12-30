@@ -5,7 +5,7 @@ from langchain_core.vectorstores import InMemoryVectorStore
 
 
 class FakeStore(InMemoryVectorStore):
-    """InMemoryVectorStore з фільтром за metadata у форматі Chroma (словник)."""
+    """InMemoryVectorStore with a Chroma-style (dictionary) metadata filter."""
 
     def similarity_search(
         self, query: str, k: int = 4, filter: dict[str, str] | None = None, **kwargs: Any

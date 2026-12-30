@@ -24,7 +24,7 @@ def create_client(url: str) -> ClientAPI:
 
 
 def ensure_collection(client: ClientAPI) -> Collection:
-    # Embeddings рахує застосунок, тому вбудована функція Chroma не потрібна
+    # The app computes embeddings, so Chroma's built-in function is not needed
     return client.get_or_create_collection(COLLECTION_NAME, embedding_function=None)
 
 

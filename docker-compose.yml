@@ -10,7 +10,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      # Через TCP: під час ініціалізації тимчасовий сервер слухає лише unix-сокет
+      # Over TCP: during initialization the temporary server listens on the unix socket only
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 2s
       retries: 30
@@ -23,10 +23,10 @@ services:
       - chroma-data:/data
 
   app:
-    # Профіль, щоб `docker compose up -d` для розробки піднімав лише бази
+    # A profile, so `docker compose up -d` for development starts the databases only
     profiles: ["app"]
     build: .
-    # Лише локально: admin-ендпоінти не захищені
+    # Local only: the admin endpoints are not protected
     ports:
       - "127.0.0.1:${APP_PUBLISH_PORT:-8082}:8082"
     environment:
@@ -36,7 +36,7 @@ services:
       CHROMA_URL: http://chromadb:8000
       DB_USERNAME: ${DB_USERNAME:-dev}
       DB_PASSWORD: ${DB_PASSWORD:-dev}
-      # Compose бере значення з .env або середовища
+      # Compose takes the value from .env or the environment
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     depends_on:
       postgres:

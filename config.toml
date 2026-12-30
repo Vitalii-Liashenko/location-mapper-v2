@@ -1,5 +1,5 @@
-# Несекретні налаштування. Змінна середовища або .env перекриває значення (APP_PORT=9000).
-# Паролі та ключі тут не зберігаються: див. .env.example.
+# Non-secret settings. An environment variable or .env overrides a value (APP_PORT=9000).
+# Passwords and keys are not stored here: see .env.example.
 app_host = "127.0.0.1"
 app_port = 8082
 db_host = "localhost"
@@ -11,6 +11,6 @@ chat_model = "gpt-4o-mini"
 chat_temperature = 0.2
 chat_max_tokens = 2000
 chat_timeout_seconds = 60
-# Відносно теки, з якої запускається застосунок
+# Relative to the directory the app is started from
 countries_csv_path = "data/country_code.csv"
 cities_csv_path = "data/worldcities.csv"

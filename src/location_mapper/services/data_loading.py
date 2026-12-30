@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 class DataLoadingService:
-    """Завантажує країни та міста з CSV у PostgreSQL; кожен файл однією транзакцією."""
+    """Loads countries and cities from CSV into PostgreSQL, one transaction per file."""
 
     def __init__(self, engine: Engine, countries_path: Path, cities_path: Path) -> None:
         self._engine = engine

@@ -3,8 +3,8 @@
 Revision ID: 002
 Revises: 001
 
-Foreign key на country навмисно відсутній: у worldcities.csv є коди країн,
-яких немає в country_code.csv.
+There is deliberately no foreign key to country: worldcities.csv has country codes
+that are missing from country_code.csv.
 """
 
 from alembic import op

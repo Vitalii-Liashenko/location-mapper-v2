@@ -1,43 +1,42 @@
-# location-mapper-v2
+# location-mapper
 
-Зіставляє довільні назви локацій з містами (навчальний проєкт, Python-порт Java-сервісу).
+Maps free-form location names to cities.
 
-Запит проходить так: векторний пошук top-3 у Chroma → вибір LLM → дані міст із PostgreSQL.
-План: [MIGRATION_PLAN.md](MIGRATION_PLAN.md), кроки: [MIGRATION_CHECKLIST.md](MIGRATION_CHECKLIST.md).
+A request goes through: top-3 vector search in Chroma → LLM choice → city data from PostgreSQL.
 
-## Що потрібно
+## Requirements
 
-- Docker з Compose;
-- ключ OpenAI;
-- для запуску без Docker: [uv](https://docs.astral.sh/uv/) (Python 3.13+ він встановить сам).
+- Docker with Compose;
+- an OpenAI API key;
+- to run without Docker: [uv](https://docs.astral.sh/uv/) (it installs Python 3.13+ itself).
 
-Спершу створіть `.env` і впишіть `OPENAI_API_KEY`:
+First create `.env` and set `OPENAI_API_KEY`:
 
 ```bash
 cp .env.example .env
 ```
 
-## Запуск у Docker
+## Running in Docker
 
 ```bash
 docker compose --profile app up -d --build
 ```
 
-Піднімаються PostgreSQL, Chroma і застосунок на http://localhost:8082/docs.
-Після зміни коду повторіть команду. Зупинка: `docker compose --profile app down`.
+This starts PostgreSQL, Chroma and the app at http://localhost:8082/docs.
+Repeat the command after changing the code. To stop: `docker compose --profile app down`.
 
-## Запуск для розробки
+## Running for development
 
 ```bash
 uv sync
-git config core.hooksPath .githooks   # pre-commit: без .env, формат, lint, типи, тести
-docker compose up -d                  # лише бази
-uv run location-mapper                # застосовує міграції, далі http://localhost:8082/docs
+git config core.hooksPath .githooks   # pre-commit: no .env, format, lint, types, tests
+docker compose up -d                  # databases only
+uv run location-mapper                # applies migrations, then http://localhost:8082/docs
 ```
 
-## Завантаження даних
+## Loading data
 
-Один раз після першого запуску (дані лишаються у volume):
+Once after the first start (the data stays in the volumes):
 
 ```bash
 curl -X POST http://localhost:8082/admin/api/sql-db/load/countries
@@ -45,10 +44,10 @@ curl -X POST http://localhost:8082/admin/api/sql-db/load/cities
 curl -X POST http://localhost:8082/admin/api/vector-db/load/cities
 ```
 
-Кожен повертає 201. Останній рахує embeddings для 48 059 міст: це платний виклик OpenAI
-і триває кілька хвилин. Повторне завантаження не створює дублікатів, але платиться знову.
+Each returns 201. The last one computes embeddings for 48,059 cities: it is a paid OpenAI call
+and takes a few minutes. Loading again creates no duplicates, but is paid again.
 
-## Приклад запиту
+## Example request
 
 ```bash
 curl -X POST http://localhost:8082/api/locations/match \
@@ -56,45 +55,46 @@ curl -X POST http://localhost:8082/api/locations/match \
   -d '{"location": {"locationName": "The Big Apple"}, "options": {"doYourBest": true}}'
 ```
 
-`countryIso2Code` у `location` необов'язковий. Якщо його передано, пошук обмежується містами
-цієї країни. З `doYourBest` модель пропонує варіанти, коли звичайний пошук нічого не знайшов.
+`countryIso2Code` in `location` is optional. When given, the search is limited to the cities of
+that country. With `doYourBest` the model suggests variants when the regular search finds nothing.
 
-## Конфігурація
+## Configuration
 
-Несекретні налаштування лежать у `config.toml`, секрети в `.env`.
-Пріоритет: змінна середовища, потім `.env`, потім `config.toml`.
+Non-secret settings are in `config.toml`, secrets in `.env`.
+Priority: environment variable, then `.env`, then `config.toml`.
 
-| Налаштування | За замовчуванням | Призначення |
+| Setting | Default | Purpose |
 |---|---|---|
-| `app_host`, `app_port` | `127.0.0.1`, `8082` | Адреса застосунку |
+| `app_host`, `app_port` | `127.0.0.1`, `8082` | App address |
 | `db_host`, `db_port`, `db_name` | `localhost`, `5433`, `location_mapper` | PostgreSQL |
 | `chroma_url` | `http://localhost:8002` | Chroma |
-| `chat_model` | `gpt-4o-mini` | Модель чату |
-| `chat_temperature`, `chat_max_tokens`, `chat_timeout_seconds` | `0.2`, `2000`, `60` | Параметри чату |
-| `embedding_model` | `text-embedding-3-small` | Модель embeddings; після зміни завантажте вектори в нову колекцію |
-| `countries_csv_path`, `cities_csv_path` | `data/…` | CSV з даними |
-| `DB_USERNAME`, `DB_PASSWORD`, `OPENAI_API_KEY` | немає | Лише `.env` або середовище |
+| `chat_model` | `gpt-4o-mini` | Chat model |
+| `chat_temperature`, `chat_max_tokens`, `chat_timeout_seconds` | `0.2`, `2000`, `60` | Chat parameters |
+| `embedding_model` | `text-embedding-3-small` | Embedding model; after changing it, load the vectors into a new collection |
+| `countries_csv_path`, `cities_csv_path` | `data/…` | CSV data files |
+| `DB_USERNAME`, `DB_PASSWORD`, `OPENAI_API_KEY` | none | `.env` or environment only |
 
-PostgreSQL слухає порт 5433, Chroma 8002, щоб не конфліктувати з Java-версією. У Compose
-порти можна змінити через `APP_PUBLISH_PORT`, `POSTGRES_PUBLISH_PORT`, `CHROMA_PUBLISH_PORT`.
-Адреси баз усередині Compose задані в `docker-compose.yml` і не залежать від `.env`.
+PostgreSQL listens on port 5433 and Chroma on 8002, to avoid clashing with default installations.
+In Compose the published ports can be changed with `APP_PUBLISH_PORT`, `POSTGRES_PUBLISH_PORT`,
+`CHROMA_PUBLISH_PORT`. Database addresses inside Compose are set in `docker-compose.yml` and do
+not depend on `.env`.
 
-Admin-ендпоінти свідомо не захищені: це навчальний проєкт, і автентифікація була б зайвим
-ускладненням. Тому застосунок слухає лише `127.0.0.1`, і виставляти його в мережу не слід.
+The admin endpoints are deliberately unprotected: this is a learning project and authentication
+would be an unnecessary complication. That is why the app listens on `127.0.0.1` only, and it
+should not be exposed to a network.
 
-## Перевірки
+## Checks
 
 ```bash
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy
-uv run pytest   # інтеграційні тести потребують Docker
+uv run pytest   # integration tests need Docker
 ```
 
-Порівняння з еталоном Java (застосунок запущений, дані завантажені, викликає OpenAI):
+To check the matching quality on sample requests (the app is running, the data is loaded, calls
+OpenAI), see [tests/evaluation](tests/evaluation/README.md):
 
 ```bash
-uv run python scripts/compare_baseline.py
+uv run python scripts/evaluate.py
 ```
-
-Результат: [tests/evaluation/report.md](tests/evaluation/report.md).

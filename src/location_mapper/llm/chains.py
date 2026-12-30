@@ -4,7 +4,7 @@ from location_mapper.config import Settings
 
 
 def create_chat_model(settings: Settings) -> ChatOpenAI:
-    """Модель чату в JSON mode: у повідомленнях запиту має згадуватися слово JSON."""
+    """Chat model in JSON mode: the request messages must mention the word JSON."""
     return ChatOpenAI(
         model=settings.chat_model,
         temperature=settings.chat_temperature,

@@ -1,4 +1,4 @@
-"""Перенесений CsvDataLoaderServiceIntegrationTest з Java-версії та перевірки ендпоінтів."""
+"""Loading CSV data into PostgreSQL, through the service and the admin endpoints."""
 
 from collections.abc import Iterator
 from pathlib import Path

@@ -16,8 +16,7 @@ COUNTRY_CODE_METADATA_KEY = "countryIso2Code"
 
 
 def to_document(city: City) -> Document:
-    """Документ міста для векторної БД; ID = `city_id`, щоб повторне завантаження не дублювало."""
-    # Текст повторює Java-версію разом із toString() запису Country, де name завжди null
+    """City document for the vector store; ID = `city_id`, so reloading creates no duplicates."""
     text = (
         f"id={city.id}, name={city.name}, nameAscii={city.name_ascii}, "
         f"country=Country[name=null, iso2Code={city.country_iso2_code}]"
@@ -30,7 +29,7 @@ def to_document(city: City) -> Document:
 
 
 class VectorLoadingService:
-    """Завантажує міста з CSV (не з PostgreSQL) у векторну БД батчами по 100."""
+    """Loads cities from CSV (not from PostgreSQL) into the vector store in batches of 100."""
 
     def __init__(self, store: VectorStore, cities_path: Path) -> None:
         self._store = store

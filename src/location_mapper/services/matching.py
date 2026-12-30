@@ -27,17 +27,17 @@ def build_query(location_name: str, country_iso2_code: str | None = None) -> str
 def find_candidates(
     store: VectorStore, location_name: str, country_iso2_code: str | None = None
 ) -> list[Document]:
-    """Top-3 документи міст без порога схожості; з кодом країни лише серед її міст."""
+    """Top 3 city documents with no similarity threshold; a country code limits them to it."""
     query = build_query(location_name, country_iso2_code)
     if not country_iso2_code:
         return store.similarity_search(query, k=TOP_K)
-    # У metadata коди у верхньому регістрі
+    # Codes in the metadata are upper case
     only_country = {COUNTRY_CODE_METADATA_KEY: country_iso2_code.upper()}
     return store.similarity_search(query, k=TOP_K, filter=only_country)
 
 
 class MatchingService:
-    """Пошук кандидатів → вибір LLM → дані міст із PostgreSQL. Запити незалежні один від одного."""
+    """Candidate search → LLM choice → city data from PostgreSQL. Requests are independent."""
 
     def __init__(self, store: VectorStore, chat_model: BaseChatModel, find_cities: FindCities):
         self._store = store
@@ -59,13 +59,13 @@ class MatchingService:
         query = build_query(location_name, country_iso2_code)
         candidates = find_candidates(self._store, location_name, country_iso2_code)
         if not candidates:
-            # Без контексту LLM могла б лише вигадати cityId
+            # Without context the LLM could only invent a cityId
             return []
         answer = self._chat_model.invoke(build_search_messages(query, candidates))
         return self._with_cities(SearchResponse.model_validate_json(answer.text).matches)
 
     def _with_cities(self, matches: list[CityMatch]) -> list[MatchedCity]:
-        """Додає дані міст; збіги з ID, якого немає в БД, відкидаються."""
+        """Adds city data; matches with an ID that is not in the database are dropped."""
         if not matches:
             return []
         cities = self._find_cities({match.city_id for match in matches})
@@ -81,21 +81,21 @@ class MatchingService:
     def _search_variants(
         self, location_name: str, country_iso2_code: str | None
     ) -> list[MatchedCity]:
-        """Fallback `doYourBest`: LLM пропонує міста, кожне з них знову проходить пошук."""
+        """`doYourBest` fallback: the LLM suggests cities and each one is searched again."""
         query = build_query(location_name, country_iso2_code)
         answer = self._chat_model.invoke(build_variants_messages(query))
         variants = VariantsResponse.model_validate_json(answer.text).variants
         found = [
             item
             for variant in variants
-            # Країна із запиту важливіша за припущення LLM, інакше фільтр можна обійти
+            # The requested country beats the LLM guess, otherwise the filter could be bypassed
             for item in self._search(variant.city, country_iso2_code or variant.country_iso2_code)
         ]
         return _best_per_city(found)
 
 
 def _best_per_city(found: list[MatchedCity]) -> list[MatchedCity]:
-    """Кожне місто один раз, з найбільшим confidence; за спаданням confidence."""
+    """Each city once, with its highest confidence; sorted by descending confidence."""
     best: dict[int, MatchedCity] = {}
     for item in sorted(found, key=lambda item: item.confidence, reverse=True):
         best.setdefault(item.city.id, item)

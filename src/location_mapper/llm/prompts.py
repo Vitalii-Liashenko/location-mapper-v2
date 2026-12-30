@@ -1,7 +1,6 @@
 from langchain_core.documents import Document
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
-# Дослівно PROMPT_TEMPLATE з Java-версії (config/LangChainConfig.java)
 SEARCH_PROMPT = """\
 You are expert at geography. Try to match given location name and its country code in iso2 \
 format with city id this location belongs to from additional context.
@@ -30,7 +29,6 @@ Context:{contents}
 Question: {userMessage}
 """
 
-# Дослівно SYSTEM_PROMPT з Java-версії (service/ResolveLocationAiServiceChat.java)
 VARIANTS_PROMPT = """\
 You are expert at geography. Try to guess to which city belongs given location name and its \
 country code in iso2 format.
@@ -60,8 +58,8 @@ Example of response:
 
 
 def build_search_messages(query: str, candidates: list[Document]) -> list[BaseMessage]:
-    # str.replace, а не format: у прикладі JSON є фігурні дужки.
-    # Запит підставляється останнім, щоб плейсхолдери в назві локації не розкривались.
+    # str.replace, not format: the JSON example contains curly braces.
+    # The query is inserted last, so placeholders in a location name are not expanded.
     contents = "\n\n".join(document.page_content for document in candidates)
     prompt = SEARCH_PROMPT.replace("{contents}", contents).replace("{userMessage}", query)
     return [HumanMessage(prompt)]

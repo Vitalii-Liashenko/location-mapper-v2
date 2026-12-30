@@ -12,9 +12,9 @@ class CityMatch(BaseModel):
 
 
 class SearchResponse(BaseModel):
-    """Відповідь LLM на промпт пошуку.
+    """LLM answer to the search prompt.
 
-    Коли модель не знає відповіді, вона повертає `{}`: це порожній список, а не помилка.
+    When the model does not know the answer it returns `{}`: an empty list, not an error.
     """
 
     matches: list[CityMatch] = Field(default_factory=list)
@@ -33,7 +33,7 @@ class LocationVariant(BaseModel):
 
 
 class VariantsResponse(BaseModel):
-    """Відповідь LLM на промпт `doYourBest`; `confidence` варіантів не використовується."""
+    """LLM answer to the `doYourBest` prompt; the `confidence` of a variant is not used."""
 
     variants: list[LocationVariant] = Field(default_factory=list)
 

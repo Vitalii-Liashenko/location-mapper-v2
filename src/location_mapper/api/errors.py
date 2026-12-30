@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
-    """Той самий формат, що й у Java-версії (див. tests/evaluation/baseline.json)."""
+    """Answers 400 with the same body for every invalid request, without validation details."""
     return JSONResponse(
         status_code=400,
         content={

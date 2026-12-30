@@ -9,6 +9,6 @@ BATCH_SIZE = 1000
 def execute_in_batches(
     connection: Connection, statement: TextClause, rows: Iterable[Mapping[str, object]]
 ) -> None:
-    """Виконує statement для всіх рядків порціями; транзакцією керує той, хто викликає."""
+    """Executes the statement for all rows in batches; the caller manages the transaction."""
     for batch in batched(rows, BATCH_SIZE, strict=False):
         connection.execute(statement, list(batch))

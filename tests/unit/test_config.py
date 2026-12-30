@@ -5,7 +5,7 @@ from location_mapper.config import Settings
 
 @pytest.fixture(autouse=True)
 def fake_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Обов'язкові поля без значень у config.toml; справжні секрети тестам не потрібні
+    # Required fields with no value in config.toml; tests need no real secrets
     monkeypatch.setenv("DB_USERNAME", "test-user")
     monkeypatch.setenv("DB_PASSWORD", "test-password")
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")

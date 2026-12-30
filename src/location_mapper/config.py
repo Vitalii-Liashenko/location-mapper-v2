@@ -52,7 +52,7 @@ class Settings(BaseSettings):
         dotenv_settings: PydanticBaseSettingsSource,
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
-        # Порядок задає пріоритет: перше джерело перекриває наступні
+        # The order sets the priority: an earlier source overrides the later ones
         return (
             init_settings,
             env_settings,

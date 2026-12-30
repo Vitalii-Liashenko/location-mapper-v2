@@ -4,13 +4,13 @@ from pathlib import Path
 
 from location_mapper.domain.models import City, Country
 
-# Позиції колонок worldcities.csv: city, city_ascii, lat, lng, country, iso2, ..., id
+# Column positions in worldcities.csv: city, city_ascii, lat, lng, country, iso2, ..., id
 CITY_COLUMNS = 11
 
 
 def read_csv[T](path: Path, parse: Callable[[Iterable[str]], list[T]]) -> list[T]:
-    """Читає файл парсером; кидає ValueError, якщо в ньому немає жодного запису."""
-    # utf-8-sig прибирає BOM, якщо він є
+    """Reads the file with the parser; raises ValueError if it has no records."""
+    # utf-8-sig strips the BOM if there is one
     with path.open(encoding="utf-8-sig", newline="") as file:
         records = parse(file)
     if not records:
@@ -19,9 +19,9 @@ def read_csv[T](path: Path, parse: Callable[[Iterable[str]], list[T]]) -> list[T
 
 
 def parse_countries(lines: Iterable[str]) -> list[Country]:
-    """Розбирає CSV `description,iso_alpha_two_code`; перший рядок вважається заголовком.
+    """Parses a `description,iso_alpha_two_code` CSV; the first line is treated as the header.
 
-    Кидає ValueError на першому невалідному рядку.
+    Raises ValueError on the first invalid row.
     """
     reader = csv.reader(lines, skipinitialspace=True)
     next(reader, None)
@@ -29,9 +29,9 @@ def parse_countries(lines: Iterable[str]) -> list[Country]:
 
 
 def parse_cities(lines: Iterable[str]) -> list[City]:
-    """Розбирає CSV у форматі worldcities.csv; перший рядок вважається заголовком.
+    """Parses a CSV in the worldcities.csv format; the first line is treated as the header.
 
-    Кидає ValueError на першому невалідному рядку.
+    Raises ValueError on the first invalid row.
     """
     reader = csv.reader(lines, skipinitialspace=True)
     next(reader, None)

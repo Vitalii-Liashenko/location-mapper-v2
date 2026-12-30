@@ -40,7 +40,7 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "migrations", "scripts/compare_baseline.py"]
+files = ["src", "tests", "migrations", "scripts/evaluate.py"]
 mypy_path = "scripts"
 plugins = ["pydantic.mypy"]
 

@@ -13,7 +13,7 @@ from location_mapper.main import run
 
 @pytest.fixture
 def settings_for_container(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Налаштування застосунку вказують на тестову базу."""
+    """App settings point to the test database."""
     url = engine.url
     monkeypatch.chdir(Path(__file__).parents[2])
     monkeypatch.setenv("DB_HOST", str(url.host))

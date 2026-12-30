@@ -27,7 +27,7 @@ VARIANTS = (
 
 
 class FakeLlm(FakeListChatModel):
-    """Віддає відповіді по черзі та запамʼятовує, що його питали."""
+    """Returns the answers in turn and remembers what it was asked."""
 
     prompts: list[str] = []
 
@@ -150,7 +150,7 @@ def test_variants_are_searched_only_in_requested_country() -> None:
 
     make_service(llm).match("Mother of cities", "UA", do_your_best=True)
 
-    # Другий варіант пропонує BR, але пошук лишається в UA
+    # The second variant suggests BR, but the search stays in UA
     assert "id=2" not in llm.prompts[3]
     assert llm.prompts[3].endswith("Question: Location 'Sao Paulo' in country 'UA'\n")
 
