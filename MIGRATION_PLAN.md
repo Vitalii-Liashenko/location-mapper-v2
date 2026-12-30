@@ -52,7 +52,7 @@
 
 | Параметр | Значення |
 |---|---|
-| Модель чату | `gpt-4.1-mini` (винести в конфіг) |
+| Модель чату | `gpt-4o-mini`, як у Java та еталоні (у конфігу) |
 | Temperature / max tokens / timeout | 0.2 / 2000 / 60 с |
 | Формат відповіді | JSON mode |
 | Модель embeddings | `text-embedding-3-small` |

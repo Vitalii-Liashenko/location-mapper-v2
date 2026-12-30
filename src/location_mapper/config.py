@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     db_name: str
     chroma_url: str
     embedding_model: str
+    chat_model: str
+    chat_temperature: float
+    chat_max_tokens: int
+    chat_timeout_seconds: float
     countries_csv_path: Path
     cities_csv_path: Path
 

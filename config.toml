@@ -7,6 +7,10 @@ db_port = 5433
 db_name = "location_mapper"
 chroma_url = "http://localhost:8002"
 embedding_model = "text-embedding-3-small"
+chat_model = "gpt-4o-mini"
+chat_temperature = 0.2
+chat_max_tokens = 2000
+chat_timeout_seconds = 60
 # Відносно теки, з якої запускається застосунок
 countries_csv_path = "data/country_code.csv"
 cities_csv_path = "data/worldcities.csv"
