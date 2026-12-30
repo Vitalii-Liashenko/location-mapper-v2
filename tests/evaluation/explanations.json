@@ -1,4 +1,5 @@
 {
   "typo-san-francisco": "Мінливість LLM: top-3 кандидати в Java і Python однакові (San Francisco US, HN, CR), а gpt-4o-mini на тому самому промпті у 7 з 10 спроб повертає лише US, у 3 з 10 усі три.",
-  "invalid-no-location": "Очікувано: у Java це 500 (відомий дефект), Python відхиляє запит без location з 400."
+  "invalid-no-location": "Очікувано: у Java це 500 (відомий дефект), Python відхиляє запит без location з 400.",
+  "country-london-ca": "Очікувано після виправлення 8.1: пошук обмежується країною із запиту, тому Python знаходить London (CA), а Java повертала порожній список."
 }
