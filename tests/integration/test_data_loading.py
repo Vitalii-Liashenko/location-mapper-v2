@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from location_mapper.api.security import require_admin
 from location_mapper.dependencies import get_data_loading_service
 from location_mapper.main import app
 from location_mapper.services.data_loading import DataLoadingService
@@ -32,6 +33,7 @@ def service(migrated_engine: Engine) -> DataLoadingService:
 @pytest.fixture
 def client(service: DataLoadingService) -> Iterator[TestClient]:
     app.dependency_overrides[get_data_loading_service] = lambda: service
+    app.dependency_overrides[require_admin] = lambda: None
     yield TestClient(app)
     app.dependency_overrides.clear()
 

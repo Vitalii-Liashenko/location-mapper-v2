@@ -11,7 +11,7 @@
 - ключ OpenAI;
 - для запуску без Docker: [uv](https://docs.astral.sh/uv/) (Python 3.13+ він встановить сам).
 
-Спершу створіть `.env` і впишіть `OPENAI_API_KEY`:
+Спершу створіть `.env` і впишіть `OPENAI_API_KEY` та `ADMIN_API_KEY` (довільний довгий рядок):
 
 ```bash
 cp .env.example .env
@@ -37,12 +37,14 @@ uv run location-mapper                # застосовує міграції, �
 
 ## Завантаження даних
 
-Один раз після першого запуску (дані лишаються у volume):
+Один раз після першого запуску (дані лишаються у volume). Admin-ендпоінти вимагають заголовок
+`X-Admin-Api-Key`; без `ADMIN_API_KEY` у конфігурації вони відповідають 403.
 
 ```bash
-curl -X POST http://localhost:8082/admin/api/sql-db/load/countries
-curl -X POST http://localhost:8082/admin/api/sql-db/load/cities
-curl -X POST http://localhost:8082/admin/api/vector-db/load/cities
+read -rs ADMIN_API_KEY   # вставте значення з .env
+curl -X POST -H "X-Admin-Api-Key: $ADMIN_API_KEY" http://localhost:8082/admin/api/sql-db/load/countries
+curl -X POST -H "X-Admin-Api-Key: $ADMIN_API_KEY" http://localhost:8082/admin/api/sql-db/load/cities
+curl -X POST -H "X-Admin-Api-Key: $ADMIN_API_KEY" http://localhost:8082/admin/api/vector-db/load/cities
 ```
 
 Кожен повертає 201. Останній рахує embeddings для 48 059 міст: це платний виклик OpenAI
@@ -73,13 +75,13 @@ curl -X POST http://localhost:8082/api/locations/match \
 | `chat_temperature`, `chat_max_tokens`, `chat_timeout_seconds` | `0.2`, `2000`, `60` | Параметри чату |
 | `embedding_model` | `text-embedding-3-small` | Модель embeddings; після зміни завантажте вектори в нову колекцію |
 | `countries_csv_path`, `cities_csv_path` | `data/…` | CSV з даними |
-| `DB_USERNAME`, `DB_PASSWORD`, `OPENAI_API_KEY` | немає | Лише `.env` або середовище |
+| `DB_USERNAME`, `DB_PASSWORD`, `OPENAI_API_KEY`, `ADMIN_API_KEY` | немає | Лише `.env` або середовище |
 
 PostgreSQL слухає порт 5433, Chroma 8002, щоб не конфліктувати з Java-версією. У Compose
 порти можна змінити через `APP_PUBLISH_PORT`, `POSTGRES_PUBLISH_PORT`, `CHROMA_PUBLISH_PORT`.
 Адреси баз усередині Compose задані в `docker-compose.yml` і не залежать від `.env`.
 
-Admin-ендпоінти не захищені, тому застосунок доступний лише з цієї машини.
+Compose публікує застосунок лише на `127.0.0.1`: ключ передається без TLS.
 
 ## Перевірки
 
