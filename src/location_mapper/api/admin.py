@@ -2,12 +2,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
 
-from location_mapper.api.security import require_admin
 from location_mapper.dependencies import get_data_loading_service, get_vector_loading_service
 from location_mapper.services.data_loading import DataLoadingService
 from location_mapper.services.embedding import VectorLoadingService
 
-router = APIRouter(prefix="/admin/api", dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/admin/api")
 
 Service = Annotated[DataLoadingService, Depends(get_data_loading_service)]
 VectorService = Annotated[VectorLoadingService, Depends(get_vector_loading_service)]

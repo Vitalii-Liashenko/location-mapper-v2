@@ -31,8 +31,6 @@ class Settings(BaseSettings):
     db_username: str
     db_password: SecretStr
     openai_api_key: SecretStr
-    # Без ключа admin-ендпоінти вимкнені
-    admin_api_key: SecretStr | None = None
 
     @property
     def database_url(self) -> URL:

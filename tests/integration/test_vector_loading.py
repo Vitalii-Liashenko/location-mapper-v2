@@ -6,7 +6,6 @@ from fastapi.testclient import TestClient
 from langchain_chroma import Chroma
 from langchain_core.embeddings import DeterministicFakeEmbedding
 
-from location_mapper.api.security import require_admin
 from location_mapper.dependencies import get_vector_loading_service
 from location_mapper.main import app
 from location_mapper.services.embedding import VectorLoadingService
@@ -27,7 +26,6 @@ def store(chroma_url: str) -> Iterator[Chroma]:
 def client(store: Chroma) -> Iterator[TestClient]:
     service = VectorLoadingService(store, DATA / "test_worldcities.csv")
     app.dependency_overrides[get_vector_loading_service] = lambda: service
-    app.dependency_overrides[require_admin] = lambda: None
     yield TestClient(app)
     app.dependency_overrides.clear()
 
