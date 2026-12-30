@@ -2,11 +2,11 @@ from collections.abc import Iterable
 from typing import Any
 
 import pytest
+from fakes import FakeStore
 from fastapi.testclient import TestClient
 from langchain_core.embeddings import DeterministicFakeEmbedding
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from langchain_core.messages import BaseMessage
-from langchain_core.vectorstores import InMemoryVectorStore
 
 from location_mapper.dependencies import get_matching_service
 from location_mapper.domain.models import City
@@ -41,8 +41,11 @@ def find_cities(ids: Iterable[int]) -> dict[int, City]:
 
 
 def make_service(llm: FakeLlm) -> MatchingService:
-    store = InMemoryVectorStore(DeterministicFakeEmbedding(size=8))
-    store.add_texts(["id=1, name=Kyiv"])
+    store = FakeStore(DeterministicFakeEmbedding(size=8))
+    store.add_texts(
+        ["id=1, name=Kyiv", "id=2, name=Sao Paulo"],
+        metadatas=[{"countryIso2Code": "UA"}, {"countryIso2Code": "BR"}],
+    )
     return MatchingService(store, llm, find_cities)
 
 
@@ -119,3 +122,20 @@ def test_endpoint_returns_city_data_with_ascii_name() -> None:
             }
         ]
     }
+
+
+def test_llm_is_not_asked_when_country_has_no_cities() -> None:
+    llm = FakeLlm(responses=[KYIV])
+
+    assert make_service(llm).match("Kyiv", "FR") == []
+    assert llm.prompts == []
+
+
+def test_variants_are_searched_only_in_requested_country() -> None:
+    llm = FakeLlm(responses=[NOTHING, VARIANTS, KYIV, KYIV])
+
+    make_service(llm).match("Mother of cities", "UA", do_your_best=True)
+
+    # Другий варіант пропонує BR, але пошук лишається в UA
+    assert "id=2" not in llm.prompts[3]
+    assert llm.prompts[3].endswith("Question: Location 'Sao Paulo' in country 'UA'\n")

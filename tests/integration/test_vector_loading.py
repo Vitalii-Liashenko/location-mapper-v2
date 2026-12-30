@@ -9,6 +9,7 @@ from langchain_core.embeddings import DeterministicFakeEmbedding
 from location_mapper.dependencies import get_vector_loading_service
 from location_mapper.main import app
 from location_mapper.services.embedding import VectorLoadingService
+from location_mapper.services.matching import find_candidates
 from location_mapper.vectorstore.chroma import create_vector_store
 
 DATA = Path(__file__).parents[1] / "data"
@@ -48,3 +49,10 @@ def test_loads_all_cities_across_batches(store: Chroma, tmp_path: Path) -> None:
     VectorLoadingService(store, path).load_cities()
 
     assert len(store.get()["ids"]) == 250
+
+
+@pytest.mark.parametrize(("country", "expected"), [("GB", ["2"]), ("gb", ["2"]), ("FR", [])])
+def test_search_is_limited_to_country(store: Chroma, country: str, expected: list[str]) -> None:
+    VectorLoadingService(store, DATA / "test_worldcities.csv").load_cities()
+
+    assert [document.id for document in find_candidates(store, "London", country)] == expected

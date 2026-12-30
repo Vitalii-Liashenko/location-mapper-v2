@@ -7,6 +7,7 @@ from langchain_core.vectorstores import VectorStore
 from location_mapper.domain.models import City, MatchedCity
 from location_mapper.llm.models import CityMatch, SearchResponse, VariantsResponse
 from location_mapper.llm.prompts import build_search_messages, build_variants_messages
+from location_mapper.services.embedding import COUNTRY_CODE_METADATA_KEY
 
 TOP_K = 3
 
@@ -23,11 +24,13 @@ def build_query(location_name: str, country_iso2_code: str | None = None) -> str
 def find_candidates(
     store: VectorStore, location_name: str, country_iso2_code: str | None = None
 ) -> list[Document]:
-    """Top-3 документи міст без порога схожості.
-
-    Як і в Java-версії, код країни лише додається в текст запиту, а не фільтрує пошук.
-    """
-    return store.similarity_search(build_query(location_name, country_iso2_code), k=TOP_K)
+    """Top-3 документи міст без порога схожості; з кодом країни лише серед її міст."""
+    query = build_query(location_name, country_iso2_code)
+    if not country_iso2_code:
+        return store.similarity_search(query, k=TOP_K)
+    # У metadata коди у верхньому регістрі
+    only_country = {COUNTRY_CODE_METADATA_KEY: country_iso2_code.upper()}
+    return store.similarity_search(query, k=TOP_K, filter=only_country)
 
 
 class MatchingService:
@@ -57,6 +60,9 @@ class MatchingService:
     def _search(self, location_name: str, country_iso2_code: str | None) -> list[CityMatch]:
         query = build_query(location_name, country_iso2_code)
         candidates = find_candidates(self._store, location_name, country_iso2_code)
+        if not candidates:
+            # Без контексту LLM могла б лише вигадати cityId
+            return []
         answer = self._chat_model.invoke(build_search_messages(query, candidates))
         return SearchResponse.model_validate_json(answer.text).matches
 
@@ -70,5 +76,6 @@ class MatchingService:
         return [
             match
             for variant in variants
-            for match in self._search(variant.city, variant.country_iso2_code)
+            # Країна із запиту важливіша за припущення LLM, інакше фільтр можна обійти
+            for match in self._search(variant.city, country_iso2_code or variant.country_iso2_code)
         ]

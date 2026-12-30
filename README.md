@@ -56,8 +56,8 @@ curl -X POST http://localhost:8082/api/locations/match \
   -d '{"location": {"locationName": "The Big Apple"}, "options": {"doYourBest": true}}'
 ```
 
-`countryIso2Code` у `location` необов'язковий. Він додається в текст пошуку, але не фільтрує
-результати. З `doYourBest` модель пропонує варіанти, коли звичайний пошук нічого не знайшов.
+`countryIso2Code` у `location` необов'язковий. Якщо його передано, пошук обмежується містами
+цієї країни. З `doYourBest` модель пропонує варіанти, коли звичайний пошук нічого не знайшов.
 
 ## Конфігурація
 
