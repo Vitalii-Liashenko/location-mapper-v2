@@ -1,0 +1,11 @@
+# Усе виключено, крім потрібного для образу: так .env та інші локальні файли не потраплять у нього
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!alembic.ini
+!config.toml
+!src
+!migrations
+!data
+**/__pycache__

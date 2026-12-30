@@ -17,3 +17,8 @@
 - `invalid-no-location` дає 500: це відомий дефект.
 - `country-london-ca` повертає порожній список, хоча London (CA) є в даних:
   пошук не фільтрує за країною.
+
+## Звіт
+
+`uv run python scripts/compare_baseline.py` проганяє запити через запущений застосунок і
+переписує `report.md`. Пояснення розбіжностей беруться з `explanations.json`.
