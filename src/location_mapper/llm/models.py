@@ -29,11 +29,14 @@ class LocationVariant(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel)
 
     city: str
-    country_iso2_code: str | None = None
+    country_iso2_code: Annotated[str, Field(pattern="^[A-Za-z]{2}$")] | None = None
+    # Not used, but the prompt asks for it: without a place in the schema the model
+    # writes it into the country code
+    confidence: float | None = None
 
 
 class VariantsResponse(BaseModel):
-    """LLM answer to the `doYourBest` prompt; the `confidence` of a variant is not used."""
+    """LLM answer to the `doYourBest` prompt."""
 
     variants: list[LocationVariant] = Field(default_factory=list)
 

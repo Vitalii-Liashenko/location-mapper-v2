@@ -8,6 +8,7 @@ from langchain_core.vectorstores import VectorStore
 from langsmith import traceable
 
 from location_mapper.domain.models import City, MatchedCity
+from location_mapper.llm.chains import ask
 from location_mapper.llm.models import CityMatch, SearchResponse, VariantsResponse
 from location_mapper.llm.prompts import build_search_messages, build_variants_messages
 from location_mapper.services.embedding import COUNTRY_CODE_METADATA_KEY
@@ -70,8 +71,8 @@ class MatchingService:
         if not candidates:
             # Without context the LLM could only invent a cityId
             return []
-        answer = self._chat_model.invoke(build_search_messages(query, candidates))
-        return self._with_cities(SearchResponse.model_validate_json(answer.text).matches)
+        messages = build_search_messages(query, candidates)
+        return self._with_cities(ask(self._chat_model, messages, SearchResponse).matches)
 
     def _with_cities(self, matches: list[CityMatch]) -> list[MatchedCity]:
         """Adds city data and sorts by descending confidence.
@@ -95,8 +96,7 @@ class MatchingService:
     ) -> list[MatchedCity]:
         """`doYourBest` fallback: the LLM suggests cities and each one is searched again."""
         query = build_query(location_name, country_iso2_code)
-        answer = self._chat_model.invoke(build_variants_messages(query))
-        variants = VariantsResponse.model_validate_json(answer.text).variants
+        variants = ask(self._chat_model, build_variants_messages(query), VariantsResponse).variants
         found = [
             item
             for variant in variants

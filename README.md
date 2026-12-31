@@ -72,6 +72,12 @@ curl -X POST http://localhost:8082/api/locations/match \
 `countryIso2Code` in `location` is optional. When given, the search is limited to the cities of
 that country. With `doYourBest` the model suggests variants when the regular search finds nothing.
 
+Errors share one body format (`timestamp`, `status`, `error`, `path`):
+
+- 400: the request is invalid;
+- 502: the model gave an invalid answer twice;
+- 503: OpenAI is unavailable (timeout, network, rate limit, server error).
+
 ## Configuration
 
 Non-secret settings are in `config.toml`, secrets in `.env`.
