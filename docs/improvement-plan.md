@@ -93,8 +93,9 @@
   - **Проблема:** `alembic.ini` ставить root-логеру рівень WARNING, тому INFO-логи застосунку не видно.
     Стан сервісу нічим перевірити.
   - **Що зробити:** увімкнути INFO для `location_mapper`; додати `GET /health`, який перевіряє
-    PostgreSQL і Chroma без викликів OpenAI (200 або 503); додати healthcheck застосунку в Compose.
-  - **Файли:** `main.py`, `api/`, `docker-compose.yml`, `README.md`.
+    PostgreSQL і Chroma без викликів OpenAI (200 або 503); додати healthcheck застосунку в Compose;
+    описати `/health` і логування в `CLAUDE.md`.
+  - **Файли:** `main.py`, `api/`, `docker-compose.yml`, `README.md`, `CLAUDE.md`.
   - **Перевірка:** тести: після налаштування логів і міграцій INFO увімкнено; `/health` дає 200 з
     живими базами й 503, коли одна недоступна. Вручну: `curl http://localhost:8082/health`.
 
@@ -123,7 +124,9 @@
     - Індекс `idx_city_name_ascii` не працює для `lower(...)`: додати міграцію з потрібними індексами.
     - Об'єднати точні збіги з векторними кандидатами без дублікатів. Межа для точних збігів має
       вміщувати найчастішу назву (San Fernando, 18 міст).
-  - **Файли:** `repositories/cities.py`, `services/matching.py`, `dependencies.py`, `migrations/`.
+    - Оновити потік запиту в `CLAUDE.md`: кандидати беруться з PostgreSQL і Chroma.
+  - **Файли:** `repositories/cities.py`, `services/matching.py`, `dependencies.py`, `migrations/`,
+    `CLAUDE.md`.
   - **Перевірка:** інтеграційний тест: 12 однойменних міст усі потрапляють у кандидати, фільтр країни
     діє. `EXPLAIN` на повних даних показує використання індексу. Evaluation порівняно з baseline 2.1:
     recall на неоднозначних назвах зріс, решта випадків не погіршилась.
@@ -139,8 +142,9 @@
     - Винести назву колекції в конфігурацію й дати новому формату нову назву. Стару колекцію
       не видаляти.
     - Перезавантажити міста в PostgreSQL і вектори в нову колекцію (48 059 міст, платно).
+    - Оновити `CLAUDE.md`: нові поля міста, назва колекції в конфігурації й коли її змінювати.
   - **Файли:** `loaders/`, `domain/models.py`, `repositories/`, `services/embedding.py`,
-    `vectorstore/chroma.py`, `api/`, `config.*`, `migrations/`, `README.md`.
+    `vectorstore/chroma.py`, `api/`, `config.*`, `migrations/`, `README.md`, `CLAUDE.md`.
   - **Перевірка:** тести парсера (зокрема порожнє населення), міграції, репозиторію й API. У новій
     колекції 48 059 документів. Запит `Springfield, Illinois` повертає місто з Illinois першим.
     Evaluation не гірший за результат 3.1.
