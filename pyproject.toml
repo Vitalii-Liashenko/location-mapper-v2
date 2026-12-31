@@ -42,10 +42,10 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "migrations", "scripts/evaluate.py", "scripts/evaluate_langsmith.py"]
-mypy_path = "scripts"
+files = ["src", "tests", "migrations", "scripts", ".claude/hooks"]
+mypy_path = ["scripts", ".claude/hooks"]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["scripts"]
+pythonpath = ["scripts", ".claude/hooks"]
