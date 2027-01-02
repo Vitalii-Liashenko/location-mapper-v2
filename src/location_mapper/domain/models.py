@@ -15,6 +15,8 @@ class City:
     country_iso2_code: str
     lat: str
     lng: str
+    admin_name: str | None = None
+    population: int | None = None
 
 
 @dataclass(frozen=True)

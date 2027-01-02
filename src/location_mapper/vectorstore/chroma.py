@@ -6,8 +6,6 @@ from chromadb.config import Settings as ChromaSettings
 from langchain_chroma import Chroma
 from langchain_core.embeddings import Embeddings
 
-COLLECTION_NAME = "location_cities"
-
 
 def create_client(url: str) -> ClientAPI:
     parts = urlsplit(url)
@@ -27,9 +25,9 @@ def ping(url: str) -> None:
     create_client(url).heartbeat()
 
 
-def create_vector_store(url: str, embeddings: Embeddings) -> Chroma:
+def create_vector_store(url: str, collection_name: str, embeddings: Embeddings) -> Chroma:
     return Chroma(
         client=create_client(url),
-        collection_name=COLLECTION_NAME,
+        collection_name=collection_name,
         embedding_function=embeddings,
     )

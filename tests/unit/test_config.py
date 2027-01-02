@@ -21,3 +21,9 @@ def test_values_are_read_from_config_file(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.delenv("APP_PORT", raising=False)
 
     assert Settings(_env_file=None).app_port == 8082
+
+
+def test_collection_can_be_overridden(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CHROMA_COLLECTION", "another")
+
+    assert Settings(_env_file=None).chroma_collection == "another"

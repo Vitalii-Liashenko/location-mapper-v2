@@ -16,9 +16,9 @@ DATA = Path(__file__).parents[1] / "data"
 
 COUNTRIES = [("DE", "Germany"), ("GB", "United Kingdom"), ("US", "United States")]
 CITIES = [
-    (1, "New York", "New York", "US", "40.7128", "-74.0060"),
-    (2, "London", "London", "GB", "51.5074", "-0.1278"),
-    (3, "Berlin", "Berlin", "DE", "52.5200", "13.4050"),
+    (1, "New York", "New York", "US", "40.7128", "-74.0060", "New York", 8398748),
+    (2, "London", "London", "GB", "51.5074", "-0.1278", "England", 8982000),
+    (3, "Berlin", "Berlin", "DE", "52.5200", "13.4050", "Berlin", 3669491),
 ]
 
 
@@ -43,7 +43,10 @@ def countries_in(engine: Engine) -> list[tuple[Any, ...]]:
 
 
 def cities_in(engine: Engine) -> list[tuple[Any, ...]]:
-    query = "SELECT id, name, name_ascii, country_iso_2_code, lat, lng FROM city ORDER BY id"
+    query = (
+        "SELECT id, name, name_ascii, country_iso_2_code, lat, lng, admin_name, population "
+        "FROM city ORDER BY id"
+    )
     with engine.connect() as connection:
         return [tuple(row) for row in connection.execute(text(query))]
 

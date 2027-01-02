@@ -21,8 +21,10 @@ def city_row(
     lng: str = "30.52",
     iso2: str = "UA",
     city_id: str = "1",
+    admin_name: str = "",
+    population: str = "",
 ) -> str:
-    return f"{name},{name_ascii},{lat},{lng},Country,{iso2},,,,,{city_id}"
+    return f"{name},{name_ascii},{lat},{lng},Country,{iso2},,{admin_name},,{population},{city_id}"
 
 
 def test_parses_test_file() -> None:
@@ -36,6 +38,8 @@ def test_parses_test_file() -> None:
         country_iso2_code="US",
         lat="40.7128",
         lng="-74.0060",
+        admin_name="New York",
+        population=8398748,
     )
 
 
@@ -66,6 +70,19 @@ def test_keeps_empty_coordinates_as_empty_strings() -> None:
     assert (city.lat, city.lng) == ("", "")
 
 
+@pytest.mark.parametrize(("value", "expected"), [("11001", 11001), ("11001.00", 11001), ("0", 0)])
+def test_parses_region_and_population(value: str, expected: int) -> None:
+    [city] = parse_cities([HEADER, city_row(admin_name=" Kyiv City ", population=value)])
+
+    assert (city.admin_name, city.population) == ("Kyiv City", expected)
+
+
+def test_empty_region_and_population_are_none() -> None:
+    [city] = parse_cities([HEADER, city_row(admin_name=" ", population=" ")])
+
+    assert (city.admin_name, city.population) == (None, None)
+
+
 def test_trims_values_uppercases_code_and_skips_empty_lines() -> None:
     [city] = parse_cities([HEADER, "", city_row(name=" Kyiv ", iso2=" ua ", city_id=" 7 ")])
 
@@ -81,6 +98,10 @@ def test_trims_values_uppercases_code_and_skips_empty_lines() -> None:
         (city_row(city_id="abc"), "positive integer"),
         (city_row(name=" "), "name cannot be empty"),
         (city_row(iso2=""), "exactly 2 characters"),
+        (city_row(population="many"), "whole number"),
+        (city_row(population="-1"), "whole number"),
+        (city_row(population="1.5"), "whole number"),
+        (city_row(population="NaN"), "whole number"),
         (city_row(iso2="UKR"), "exactly 2 characters"),
         ("Kyiv,Kyiv,50.45", "expected 11 columns"),
     ],

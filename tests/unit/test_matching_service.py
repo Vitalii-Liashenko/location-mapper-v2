@@ -187,6 +187,8 @@ def test_endpoint_returns_city_data_with_ascii_name() -> None:
                 "latitude": "-23.5504",
                 "longitude": "-46.6339",
                 "confidence": 0.8,
+                "adminName": None,
+                "population": None,
             }
         ]
     }

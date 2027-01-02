@@ -15,7 +15,7 @@ URL = "/api/locations/match"
 
 class StubService:
     def match(self, *args: object) -> list[MatchedCity]:
-        city = City(1, "Kyiv", "Kyiv", "UA", "50.45", "30.5233")
+        city = City(1, "Kyiv", "Kyiv", "UA", "50.45", "30.5233", "Kyiv City", 2952301)
         return [MatchedCity(city, 0.99)]
 
 
@@ -30,13 +30,17 @@ def test_valid_request_returns_camel_case() -> None:
     response = client.post(URL, json={"location": {"locationName": "Kyiv"}})
 
     assert response.status_code == 200
-    assert set(response.json()["matches"][0]) == {
+    match = response.json()["matches"][0]
+    assert (match["adminName"], match["population"]) == ("Kyiv City", 2952301)
+    assert set(match) == {
         "countryIso2Code",
         "cityName",
         "cityId",
         "latitude",
         "longitude",
         "confidence",
+        "adminName",
+        "population",
     }
 
 

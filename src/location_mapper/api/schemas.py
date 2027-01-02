@@ -38,6 +38,8 @@ class LocationMatch(CamelModel):
     latitude: str
     longitude: str
     confidence: Annotated[float, Field(ge=0, le=1)]
+    admin_name: str | None = None
+    population: int | None = None
 
 
 class LocationMatchResponse(CamelModel):

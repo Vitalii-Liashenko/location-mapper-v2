@@ -1,10 +1,12 @@
 import csv
 from collections.abc import Callable, Iterable
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from location_mapper.domain.models import City, Country
 
-# Column positions in worldcities.csv: city, city_ascii, lat, lng, country, iso2, ..., id
+# Column positions in worldcities.csv: city, city_ascii, lat, lng, country, iso2, iso3,
+# admin_name, capital, population, id
 CITY_COLUMNS = 11
 
 
@@ -61,7 +63,22 @@ def _to_city(row: list[str], line: int) -> City:
         country_iso2_code=iso2_code,
         lat=lat,
         lng=lng,
+        admin_name=row[7].strip() or None,
+        population=_to_population(row[9].strip(), line),
     )
+
+
+def _to_population(value: str, line: int) -> int | None:
+    """The file writes some numbers with a zero fraction: `11001.00`."""
+    if not value:
+        return None
+    try:
+        number = Decimal(value)
+    except InvalidOperation:
+        number = None
+    if number is None or not number.is_finite() or number < 0 or number % 1:
+        raise ValueError(f"line {line}: population must be a non-negative whole number")
+    return int(number)
 
 
 def _to_country(row: list[str], line: int) -> Country:

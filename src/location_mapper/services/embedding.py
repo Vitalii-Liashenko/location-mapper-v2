@@ -17,13 +17,17 @@ COUNTRY_CODE_METADATA_KEY = "countryIso2Code"
 
 def to_document(city: City) -> Document:
     """City document for the vector store; ID = `city_id`, so reloading creates no duplicates."""
-    text = (
-        f"id={city.id}, name={city.name}, nameAscii={city.name_ascii}, "
-        f"country=Country[name=null, iso2Code={city.country_iso2_code}]"
-    )
+    fields = [
+        f"id={city.id}",
+        f"name={city.name}",
+        f"nameAscii={city.name_ascii}",
+        f"region={city.admin_name}" if city.admin_name else None,
+        f"country={city.country_iso2_code}",
+        f"population={city.population}" if city.population is not None else None,
+    ]
     return Document(
         id=str(city.id),
-        page_content=text,
+        page_content=", ".join(field for field in fields if field),
         metadata={COUNTRY_CODE_METADATA_KEY: city.country_iso2_code},
     )
 

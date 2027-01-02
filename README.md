@@ -62,6 +62,10 @@ curl -X POST http://localhost:8082/admin/api/vector-db/load/cities
 Each returns 201. The last one computes embeddings for 48,059 cities: it is a paid OpenAI call
 and takes a few minutes. Loading again creates no duplicates, but is paid again.
 
+The vectors go into the collection named by `chroma_collection`. After an update that changes the
+name, load the cities into PostgreSQL and the vectors again: until then the vector search finds
+nothing. The previous collection is not deleted.
+
 ## Example request
 
 ```bash
@@ -72,6 +76,7 @@ curl -X POST http://localhost:8082/api/locations/match \
 
 `countryIso2Code` in `location` is optional. When given, the search is limited to the cities of
 that country. With `doYourBest` the model suggests variants when the regular search finds nothing.
+Each match has `adminName` (region) and `population`; either is `null` when the data has none.
 
 Errors share one body format (`timestamp`, `status`, `error`, `path`):
 
@@ -103,9 +108,10 @@ Priority: environment variable, then `.env`, then `config.toml`.
 | `app_host`, `app_port` | `127.0.0.1`, `8082` | App address |
 | `db_host`, `db_port`, `db_name` | `127.0.0.1`, `5433`, `location_mapper` | PostgreSQL |
 | `chroma_url` | `http://127.0.0.1:8002` | Chroma |
+| `chroma_collection` | `location_cities_v2` | Collection of the city vectors |
 | `chat_model` | `gpt-4o-mini` | Chat model |
 | `chat_temperature`, `chat_max_tokens`, `chat_timeout_seconds` | `0.2`, `2000`, `60` | Chat parameters |
-| `embedding_model` | `text-embedding-3-small` | Embedding model; after changing it, load the vectors into a new collection |
+| `embedding_model` | `text-embedding-3-small` | Embedding model; after changing it, change `chroma_collection` and load the vectors |
 | `countries_csv_path`, `cities_csv_path` | `data/…` | CSV data files |
 | `DB_USERNAME`, `DB_PASSWORD`, `OPENAI_API_KEY` | none | `.env` or environment only |
 

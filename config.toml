@@ -6,6 +6,8 @@ db_host = "127.0.0.1"
 db_port = 5433
 db_name = "location_mapper"
 chroma_url = "http://127.0.0.1:8002"
+# Holds the city vectors. Change the name when the embedding model or the document text changes
+chroma_collection = "location_cities_v2"
 embedding_model = "text-embedding-3-small"
 chat_model = "gpt-4o-mini"
 chat_temperature = 0.2

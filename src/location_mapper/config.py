@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     db_port: int
     db_name: str
     chroma_url: str
+    chroma_collection: str
     embedding_model: str
     chat_model: str
     chat_temperature: float

@@ -7,9 +7,9 @@
   "exactMatchLimit": 20,
   "passed": 21,
   "total": 23,
-  "recall": 0.971,
+  "recall": 0.965,
   "precision": 0.971,
-  "recallAtK": 0.971,
+  "recallAtK": 0.965,
   "cases": [
     {
       "id": "simple-kyiv",
@@ -109,13 +109,14 @@
       "problems": [
         "missing San Francisco AR 1032491643",
         "missing San Francisco SV 1222399599",
-        "missing San Francisco MX 1484657489",
-        "missing San Francisco PH 1608306591",
+        "missing San Francisco GT 1320240607",
+        "missing San Francisco HN 1340403835",
+        "missing San Francisco HN 1340590673",
         "missing San Francisco PH 1608328732"
       ],
-      "recall": 0.5,
+      "recall": 0.4,
       "precision": 1.0,
-      "recallAtK": 0.5
+      "recallAtK": 0.4
     },
     {
       "id": "best-big-apple",

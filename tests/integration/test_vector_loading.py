@@ -17,7 +17,7 @@ DATA = Path(__file__).parents[1] / "data"
 
 @pytest.fixture
 def store(chroma_url: str) -> Iterator[Chroma]:
-    store = create_vector_store(chroma_url, DeterministicFakeEmbedding(size=8))
+    store = create_vector_store(chroma_url, "cities", DeterministicFakeEmbedding(size=8))
     yield store
     store.delete_collection()
 

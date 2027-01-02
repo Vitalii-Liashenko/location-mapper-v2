@@ -29,4 +29,6 @@ def _to_response(item: MatchedCity) -> LocationMatch:
         latitude=item.city.lat,
         longitude=item.city.lng,
         confidence=item.confidence,
+        admin_name=item.city.admin_name,
+        population=item.city.population,
     )

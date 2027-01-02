@@ -68,6 +68,18 @@ def test_repeated_city_upsert_updates_instead_of_duplicating(migrated_engine: En
     ) == [(1, "Kyiv", "Kyiv", "UA", "50.45", "30.52")]
 
 
+def test_reloading_fills_region_and_population(migrated_engine: Engine) -> None:
+    # Rows saved before migration 005 have neither
+    with migrated_engine.begin() as connection:
+        save_cities(connection, [city(1)])
+    with migrated_engine.begin() as connection:
+        save_cities(connection, [replace(city(1), admin_name="Kyiv City", population=2952301)])
+
+    assert fetch(migrated_engine, "SELECT admin_name, population FROM city") == [
+        ("Kyiv City", 2952301)
+    ]
+
+
 def test_saves_cities_in_batches_of_1000(migrated_engine: Engine) -> None:
     cities = [city(city_id) for city_id in range(1, 2502)]
 
@@ -87,7 +99,7 @@ def test_saving_nothing_is_allowed(migrated_engine: Engine) -> None:
 
 
 def test_get_cities_by_ids_skips_unknown(migrated_engine: Engine) -> None:
-    city = City(1, "São Paulo", "Sao Paulo", "BR", "-23.5504", "-46.6339")
+    city = City(1, "São Paulo", "Sao Paulo", "BR", "-23.5504", "-46.6339", "São Paulo", 23086000)
     with migrated_engine.begin() as connection:
         save_cities(connection, [city])
 
@@ -96,7 +108,7 @@ def test_get_cities_by_ids_skips_unknown(migrated_engine: Engine) -> None:
 
 
 def test_cities_are_found_by_either_name_ignoring_case(migrated_engine: Engine) -> None:
-    kyiv = City(1, "Київ", "Kyiv", "UA", "50.45", "30.52")
+    kyiv = City(1, "Київ", "Kyiv", "UA", "50.45", "30.52", "Kyiv City", 2952301)
     with migrated_engine.begin() as connection:
         save_cities(connection, [kyiv, city(2, "Kyivske")])
 

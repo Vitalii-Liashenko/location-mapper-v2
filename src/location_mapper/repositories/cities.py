@@ -7,18 +7,30 @@ from location_mapper.domain.models import City
 from location_mapper.repositories.batching import execute_in_batches
 
 UPSERT = text("""
-    INSERT INTO city (id, name, name_ascii, country_iso_2_code, lat, lng)
-    VALUES (:id, :name, :name_ascii, :country_iso2_code, :lat, :lng)
+    INSERT INTO city (
+        id, name, name_ascii, country_iso_2_code, lat, lng, admin_name, population
+    )
+    VALUES (
+        :id, :name, :name_ascii, :country_iso2_code, :lat, :lng, :admin_name, :population
+    )
     ON CONFLICT (id) DO UPDATE SET
         name = EXCLUDED.name,
         name_ascii = EXCLUDED.name_ascii,
         country_iso_2_code = EXCLUDED.country_iso_2_code,
         lat = EXCLUDED.lat,
-        lng = EXCLUDED.lng
+        lng = EXCLUDED.lng,
+        admin_name = EXCLUDED.admin_name,
+        population = EXCLUDED.population
 """)
 
-SELECT_BY_IDS = text("""
-    SELECT id, name, name_ascii, country_iso_2_code AS country_iso2_code, lat, lng
+# Named as the fields of `City`
+COLUMNS = (
+    "id, name, name_ascii, country_iso_2_code AS country_iso2_code, lat, lng, "
+    "admin_name, population"
+)
+
+SELECT_BY_IDS = text(f"""
+    SELECT {COLUMNS}
     FROM city
     WHERE id IN :ids
 """).bindparams(bindparam("ids", expanding=True))
@@ -26,15 +38,15 @@ SELECT_BY_IDS = text("""
 
 # Each condition matches an index on the expression: see migration 003
 NAME_QUERY = """
-    SELECT id, name, name_ascii, country_iso_2_code AS country_iso2_code, lat, lng
+    SELECT {columns}
     FROM city
     WHERE (lower(name) = lower(:name) OR lower(name_ascii) = lower(:name)){country_filter}
     ORDER BY id
     LIMIT :limit
 """
-SELECT_BY_NAME = text(NAME_QUERY.format(country_filter=""))
+SELECT_BY_NAME = text(NAME_QUERY.format(columns=COLUMNS, country_filter=""))
 SELECT_BY_NAME_AND_COUNTRY = text(
-    NAME_QUERY.format(country_filter=" AND country_iso_2_code = :country")
+    NAME_QUERY.format(columns=COLUMNS, country_filter=" AND country_iso_2_code = :country")
 )
 
 

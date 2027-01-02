@@ -10,8 +10,7 @@ git config core.hooksPath .githooks    # once after cloning
 docker compose up -d                   # PostgreSQL 5433, Chroma 8002
 uv run alembic upgrade head            # database schema without starting the app
 uv run location-mapper                 # migrations + http://localhost:8082/docs
-uv run ruff format .
-uv run ruff check .
+uv run ruff format . && uv run ruff check .
 uv run mypy
 uv run pytest
 ```
@@ -22,7 +21,7 @@ uv run pytest
 
 1. `find_candidates`: same-name cities (PostgreSQL, up to 20) + top `TOP_K` (Chroma), in the country.
 2. The LLM picks among them (structured output, one retry); IDs outside them are dropped.
-3. City data by ID from PostgreSQL, each city once, sorted by confidence.
+3. City data by ID from PostgreSQL (region, population optional), once each, sorted by confidence.
 4. Only with `doYourBest` and no matches: up to 5 LLM-suggested variants go through 1–3.
 
 Errors: 400 invalid request, 502 invalid LLM answer, 503 OpenAI unavailable. `GET /health` checks
@@ -37,7 +36,8 @@ PostgreSQL and Chroma only. Logging is set up by `alembic.ini` (app: INFO); neve
 - `loaders/`: CSV parsing. `domain/`: plain dataclasses, no imports from other layers.
 - `dependencies.py` wires the objects; services get them as arguments, so tests pass fakes.
 
-The app does not read the `country` table yet; keep it. City vectors are loaded from the CSV file.
+The app does not read the `country` table yet; keep it. City vectors are loaded from the CSV into
+`chroma_collection` (`config.toml`): rename it when the embedding model or `to_document` changes.
 
 ## Paid commands
 
@@ -55,7 +55,6 @@ city document text, candidate search or answer processing: unit tests do not mea
 
 - New behaviour comes with a test (`tests/unit`, `tests/integration`).
 - `.env` is never committed or read; new variables go to `.env.example` without secret values.
-- Before a commit `.githooks/pre-commit` checks that no `.env` is staged, formats the staged files
-  and runs `ruff`, `mypy`, unit tests. Before a push `.githooks/pre-push` runs the integration
-  tests (needs Docker). Do not bypass either with `--no-verify`; fix the cause.
-- Changes in `*.py`, `pyproject.toml`, `uv.lock` must be fully staged, otherwise the hook refuses.
+- Before a commit `.githooks/pre-commit` checks that no `.env` is staged, formats the staged files,
+  runs `ruff`, `mypy`, unit tests; `*.py`, `pyproject.toml`, `uv.lock` must be fully staged.
+- Before a push `.githooks/pre-push` runs integration tests (Docker). No `--no-verify`: fix causes.

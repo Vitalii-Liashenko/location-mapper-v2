@@ -27,7 +27,7 @@ def get_vector_store() -> Chroma:
     embeddings = OpenAIEmbeddings(
         model=settings.embedding_model, openai_api_key=settings.openai_api_key
     )
-    return create_vector_store(settings.chroma_url, embeddings)
+    return create_vector_store(settings.chroma_url, settings.chroma_collection, embeddings)
 
 
 def find_cities(ids: Iterable[int]) -> dict[int, City]:
