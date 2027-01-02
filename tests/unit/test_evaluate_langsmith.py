@@ -1,7 +1,14 @@
 from unittest.mock import MagicMock
 from uuid import uuid4
 
-from evaluate_langsmith import passed, sync_dataset, to_example
+from evaluate_langsmith import (
+    passed,
+    precision,
+    recall,
+    recall_of_candidates,
+    sync_dataset,
+    to_example,
+)
 from langsmith import Client
 
 
@@ -10,7 +17,7 @@ def case(case_id: str) -> dict[str, object]:
         "id": case_id,
         "category": "simple",
         "expectedStatus": 200,
-        "expectedCities": [{"cityName": "Kyiv", "countryIso2Code": "UA"}],
+        "expectedCities": [{"cityId": 1, "cityName": "Kyiv", "countryIso2Code": "UA"}],
         "request": {"location": {"locationName": case_id}},
     }
 
@@ -35,4 +42,14 @@ def test_evaluator_explains_a_failed_case() -> None:
 
     result = passed({"status": 200, "body": {"matches": []}}, expected)
 
-    assert result == {"key": "passed", "score": False, "comment": "missing Kyiv UA"}
+    assert result == {"key": "passed", "score": False, "comment": "missing Kyiv UA 1"}
+
+
+def test_evaluators_report_the_metrics() -> None:
+    expected = to_example(case("kyiv"))["outputs"]
+    found = {"matches": [{"cityId": 2, "cityName": "Lviv", "countryIso2Code": "UA"}]}
+    outputs = {"status": 200, "body": found, "candidateIds": [1, 2]}
+
+    assert recall(outputs, expected) == {"key": "recall", "score": 0.0}
+    assert precision(outputs, expected) == {"key": "precision", "score": 0.0}
+    assert recall_of_candidates(outputs, expected) == {"key": "recallAtK", "score": 1.0}

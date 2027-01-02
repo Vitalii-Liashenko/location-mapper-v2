@@ -5,6 +5,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1804382913,
         "cityName": "Kyiv",
         "countryIso2Code": "UA"
       }
@@ -21,6 +22,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1804939658,
         "cityName": "Lviv",
         "countryIso2Code": "UA"
       }
@@ -37,6 +39,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1276692352,
         "cityName": "Munich",
         "countryIso2Code": "DE"
       }
@@ -53,6 +56,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1250015082,
         "cityName": "Paris",
         "countryIso2Code": "FR"
       }
@@ -70,6 +74,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1124469960,
         "cityName": "London",
         "countryIso2Code": "CA"
       }
@@ -87,6 +92,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1516802003,
         "cityName": "Windhoek",
         "countryIso2Code": "NA"
       }
@@ -104,6 +110,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1901760068,
         "cityName": "Pristina",
         "countryIso2Code": "XK"
       }
@@ -121,6 +128,62 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1840000466,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840009904,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840009517,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840003765,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840021263,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840006039,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840147258,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840152388,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840015273,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840056368,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1124000696,
+        "cityName": "Springfield",
+        "countryIso2Code": "CA"
+      },
+      {
+        "cityId": 1840071330,
         "cityName": "Springfield",
         "countryIso2Code": "US"
       }
@@ -137,12 +200,74 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1840021570,
         "cityName": "San Jose",
         "countryIso2Code": "US"
       },
       {
+        "cityId": 1188749877,
         "cityName": "San Jose",
         "countryIso2Code": "CR"
+      },
+      {
+        "cityId": 1608355709,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608000478,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608353630,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608138574,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608136409,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1858927597,
+        "cityName": "San Jose",
+        "countryIso2Code": "UY"
+      },
+      {
+        "cityId": 1608706852,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1170557399,
+        "cityName": "San Jose",
+        "countryIso2Code": "CO"
+      },
+      {
+        "cityId": 1170922261,
+        "cityName": "San Jose",
+        "countryIso2Code": "CO"
+      },
+      {
+        "cityId": 1608586571,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608912746,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608435522,
+        "cityName": "San Jose",
+        "countryIso2Code": "PH"
       }
     ],
     "request": {
@@ -152,11 +277,230 @@
     }
   },
   {
+    "id": "ambiguous-san-fernando",
+    "category": "ambiguous",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityId": 1608862124,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1862404343,
+        "cityName": "San Fernando",
+        "countryIso2Code": "VE"
+      },
+      {
+        "cityId": 1032726549,
+        "cityName": "San Fernando",
+        "countryIso2Code": "AR"
+      },
+      {
+        "cityId": 1608635527,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1724235367,
+        "cityName": "San Fernando",
+        "countryIso2Code": "ES"
+      },
+      {
+        "cityId": 1780361077,
+        "cityName": "San Fernando",
+        "countryIso2Code": "TT"
+      },
+      {
+        "cityId": 1608073409,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608257172,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1152802349,
+        "cityName": "San Fernando",
+        "countryIso2Code": "CL"
+      },
+      {
+        "cityId": 1608187766,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1484830415,
+        "cityName": "San Fernando",
+        "countryIso2Code": "MX"
+      },
+      {
+        "cityId": 1608719636,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1840021861,
+        "cityName": "San Fernando",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1608341558,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1484329029,
+        "cityName": "San Fernando",
+        "countryIso2Code": "MX"
+      },
+      {
+        "cityId": 1170000616,
+        "cityName": "San Fernando",
+        "countryIso2Code": "CO"
+      },
+      {
+        "cityId": 1170368411,
+        "cityName": "San Fernando",
+        "countryIso2Code": "CO"
+      },
+      {
+        "cityId": 1558217254,
+        "cityName": "San Fernando",
+        "countryIso2Code": "NI"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "San Fernando"
+      }
+    }
+  },
+  {
+    "id": "ambiguous-springfield-us",
+    "category": "ambiguous",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityId": 1840000466,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840009904,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840009517,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840003765,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840021263,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840006039,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840147258,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840152388,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840015273,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840056368,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1840071330,
+        "cityName": "Springfield",
+        "countryIso2Code": "US"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "Springfield",
+        "countryIso2Code": "US"
+      }
+    }
+  },
+  {
+    "id": "ambiguous-san-fernando-ph",
+    "category": "ambiguous",
+    "expectedStatus": 200,
+    "expectedCities": [
+      {
+        "cityId": 1608862124,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608635527,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608073409,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608257172,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608187766,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608719636,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1608341558,
+        "cityName": "San Fernando",
+        "countryIso2Code": "PH"
+      }
+    ],
+    "request": {
+      "location": {
+        "locationName": "San Fernando",
+        "countryIso2Code": "PH"
+      }
+    }
+  },
+  {
     "id": "typo-kharkiv",
     "category": "typo",
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1804588111,
         "cityName": "Kharkiv",
         "countryIso2Code": "UA"
       }
@@ -174,8 +518,54 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1840021543,
         "cityName": "San Francisco",
         "countryIso2Code": "US"
+      },
+      {
+        "cityId": 1484657489,
+        "cityName": "San Francisco",
+        "countryIso2Code": "MX"
+      },
+      {
+        "cityId": 1608328732,
+        "cityName": "San Francisco",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1032491643,
+        "cityName": "San Francisco",
+        "countryIso2Code": "AR"
+      },
+      {
+        "cityId": 1608306591,
+        "cityName": "San Francisco",
+        "countryIso2Code": "PH"
+      },
+      {
+        "cityId": 1222399599,
+        "cityName": "San Francisco",
+        "countryIso2Code": "SV"
+      },
+      {
+        "cityId": 1188068837,
+        "cityName": "San Francisco",
+        "countryIso2Code": "CR"
+      },
+      {
+        "cityId": 1320240607,
+        "cityName": "San Francisco",
+        "countryIso2Code": "GT"
+      },
+      {
+        "cityId": 1340403835,
+        "cityName": "San Francisco",
+        "countryIso2Code": "HN"
+      },
+      {
+        "cityId": 1340590673,
+        "cityName": "San Francisco",
+        "countryIso2Code": "HN"
       }
     ],
     "request": {
@@ -190,6 +580,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1840034016,
         "cityName": "New York",
         "countryIso2Code": "US"
       }
@@ -209,6 +600,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1250015082,
         "cityName": "Paris",
         "countryIso2Code": "FR"
       }
@@ -228,6 +620,7 @@
     "expectedStatus": 200,
     "expectedCities": [
       {
+        "cityId": 1840034016,
         "cityName": "New York",
         "countryIso2Code": "US"
       }

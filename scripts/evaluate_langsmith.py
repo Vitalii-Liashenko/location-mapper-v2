@@ -2,18 +2,19 @@
 
 Run from the project root: `uv run --env-file .env python scripts/evaluate_langsmith.py`.
 The application runs inside this process, so it needs the databases and loaded data only.
-The cases are copied to a LangSmith dataset first; a case passes as in `evaluate.py`.
+The cases are copied to a LangSmith dataset first; passing and metrics are as in `evaluate.py`.
 """
 
 import json
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
-from evaluate import CASES, problems
+from evaluate import CASES, candidate_ids, match_metrics, problems, recall_at_k
 from fastapi.testclient import TestClient
 from langsmith import Client
 
 from location_mapper.config import get_settings
+from location_mapper.dependencies import get_vector_store
 from location_mapper.main import app
 from location_mapper.services.matching import TOP_K
 
@@ -56,6 +57,22 @@ def passed(outputs: dict[str, Any], reference_outputs: dict[str, Any]) -> dict[s
     return {"key": "passed", "score": not found, "comment": "; ".join(found)}
 
 
+def recall(outputs: dict[str, Any], reference_outputs: dict[str, Any]) -> dict[str, Any]:
+    score = match_metrics(reference_outputs, outputs["body"])["recall"]
+    return {"key": "recall", "score": score}
+
+
+def precision(outputs: dict[str, Any], reference_outputs: dict[str, Any]) -> dict[str, Any]:
+    score = match_metrics(reference_outputs, outputs["body"])["precision"]
+    return {"key": "precision", "score": score}
+
+
+def recall_of_candidates(
+    outputs: dict[str, Any], reference_outputs: dict[str, Any]
+) -> dict[str, Any]:
+    return {"key": "recallAtK", "score": recall_at_k(reference_outputs, outputs["candidateIds"])}
+
+
 def main() -> None:
     settings = get_settings()
     client = Client()
@@ -67,12 +84,15 @@ def main() -> None:
     def match(inputs: dict[str, Any]) -> dict[str, Any]:
         response = app_client.post("/api/locations/match", json=inputs)
         body = response.json() if response.status_code == 200 else None
-        return {"status": response.status_code, "body": body}
+        # An invalid request has no location to search for
+        valid = response.status_code != 400
+        candidates = candidate_ids(get_vector_store(), inputs) if valid else []
+        return {"status": response.status_code, "body": body, "candidateIds": candidates}
 
     client.evaluate(
         match,
         data=DATASET,
-        evaluators=[passed],
+        evaluators=[passed, recall, precision, recall_of_candidates],
         experiment_prefix=settings.chat_model,
         # Shown next to the experiment, to tell the runs apart when comparing them
         metadata={
