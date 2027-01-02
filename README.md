@@ -29,7 +29,7 @@ Repeat the command after changing the code. To stop: `docker compose --profile a
 
 ```bash
 uv sync
-git config core.hooksPath .githooks   # pre-commit: no .env, format, lint, types, tests
+git config core.hooksPath .githooks   # hooks: checks before commit and push
 docker compose up -d                  # databases only
 uv run location-mapper                # applies migrations, then http://localhost:8082/docs
 ```
@@ -111,6 +111,10 @@ uv run ruff format --check .
 uv run mypy
 uv run pytest   # integration tests need Docker
 ```
+
+The pre-commit hook checks that no `.env` is staged, formats the code and runs lint, types and the
+unit tests, so it works without Docker. The pre-push hook runs the integration tests. CI runs all
+of them.
 
 To check the matching quality on sample requests (the app is running, the data is loaded, calls
 OpenAI), see [tests/evaluation](tests/evaluation/README.md):

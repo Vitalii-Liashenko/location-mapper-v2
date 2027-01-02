@@ -54,7 +54,7 @@ def test_runs_all_checks_and_restages_formatted_files(monkeypatch: pytest.Monkey
         ["uv", "run", "--locked", "ruff", "check", "."],
         ["uv", "run", "--locked", "ruff", "format", "--check", "."],
         ["uv", "run", "--locked", "mypy"],
-        ["uv", "run", "--locked", "pytest", "-q"],
+        ["uv", "run", "--locked", "pytest", "-q", "tests/unit"],
     ]
 
 

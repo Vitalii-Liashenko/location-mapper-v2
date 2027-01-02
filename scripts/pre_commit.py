@@ -1,4 +1,4 @@
-"""Git pre-commit checks: no .env files, formatted code, passing lint, types and tests."""
+"""Git pre-commit checks: no .env files, formatted code, passing lint, types and unit tests."""
 
 import subprocess
 import sys
@@ -61,7 +61,7 @@ def main() -> None:
     run("ruff", "check", ".")
     run("ruff", "format", "--check", ".")
     run("mypy")
-    run("pytest", "-q")
+    run("pytest", "-q", "tests/unit")
 
 
 if __name__ == "__main__":

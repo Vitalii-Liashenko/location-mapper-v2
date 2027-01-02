@@ -1,4 +1,4 @@
-"""PreToolUse hook: stop git commits that would skip .githooks/pre-commit.
+"""PreToolUse hook: stop git commits and pushes that would skip the hooks in .githooks.
 
 This only catches mistakes: a shell command can always be written so that it is not recognised
 (aliases, scripts, `sh -c`). The real barrier is CI.
@@ -11,8 +11,12 @@ import subprocess
 import sys
 
 NO_VERIFY = "Do not skip the pre-commit hook (--no-verify / -n). Fix the failing check."
+NO_VERIFY_PUSH = "Do not skip the pre-push hook (--no-verify). Fix the failing test."
 HOOKS_PATH = "Do not override core.hooksPath. Fix the failing check."
-UNPARSABLE = "Cannot parse this git commit command. Simplify the quoting or use git commit -F."
+UNPARSABLE = (
+    "Cannot parse this git commit or push command. Simplify the quoting "
+    "(for a commit message use git commit -F)."
+)
 
 # Characters that end a simple command; "<" and ">" are split off too, to drop redirections.
 SEPARATORS = ";&|()\n"
@@ -156,14 +160,24 @@ def git_call(words: list[str]) -> tuple[list[str], str, list[str]] | None:
     return None
 
 
-def skips_hook(args: list[str]) -> bool:
+def is_no_verify(word: str) -> bool:
+    # git accepts abbreviations of long options.
+    return word.startswith("--no-v") and "--no-verify".startswith(word.rstrip("`"))
+
+
+def push_skips_hook(args: list[str]) -> bool:
+    # Unlike in git commit, -n here means --dry-run.
+    options = args[: args.index("--")] if "--" in args else args
+    return any(map(is_no_verify, options))
+
+
+def commit_skips_hook(args: list[str]) -> bool:
     words = iter(args)
     for word in words:
         if word == "--":
             break
         if word.startswith("--"):
-            # git accepts abbreviations of long options.
-            if word.startswith("--no-v") and "--no-verify".startswith(word.rstrip("`")):
+            if is_no_verify(word):
                 return True
             if word in LONG_VALUE_OPTIONS:
                 next(words, None)
@@ -190,24 +204,27 @@ def changes_hooks_path(args: list[str]) -> bool:
     return bool(values) and values[0] != ".githooks"
 
 
-def commit_problem(command: str) -> tuple[bool, str | None]:
-    """Tell whether the command commits and, if so, why it must not run."""
+def hook_problem(command: str) -> tuple[bool, str | None]:
+    """Tell whether the command commits or pushes and, if so, why it must not run."""
     try:
         commands = simple_commands(command)
     except ValueError:
-        found = re.search(r"\bgit\b.*\bcommit\b", command, flags=re.DOTALL) is not None
+        found = re.search(r"\bgit\b.*\b(commit|push)\b", command, flags=re.DOTALL) is not None
         return found, UNPARSABLE if found else None
 
     calls = [call for call in map(git_call, commands) if call]
-    commits = [(options, args) for options, subcommand, args in calls if subcommand == "commit"]
-    if not commits:
+    hooked = [call for call in calls if call[1] in ("commit", "push")]
+    if not hooked:
         return False, None
 
-    if any(skips_hook(args) for _, args in commits):
-        return True, NO_VERIFY
+    for _, subcommand, args in hooked:
+        if subcommand == "commit" and commit_skips_hook(args):
+            return True, NO_VERIFY
+        if subcommand == "push" and push_skips_hook(args):
+            return True, NO_VERIFY_PUSH
 
     overrides = any(
-        "core.hookspath" in option.lower() for options, _ in commits for option in options
+        "core.hookspath" in option.lower() for options, _, _ in hooked for option in options
     )
     # GIT_CONFIG_PARAMETERS and friends set configuration through the environment.
     overrides |= any(
@@ -228,17 +245,17 @@ def block(reason: str) -> None:
 
 def main() -> None:
     command = json.load(sys.stdin).get("tool_input", {}).get("command", "")
-    commits, problem = commit_problem(command)
+    uses_hooks, problem = hook_problem(command)
     if problem:
         block(problem)
-    if not commits:
+    if not uses_hooks:
         return
 
     hooks_path = subprocess.run(
         ["git", "config", "--get", "core.hooksPath"], capture_output=True, text=True
     ).stdout.strip()
     if hooks_path != ".githooks":
-        block("The pre-commit hook is off. Run: git config core.hooksPath .githooks")
+        block("The git hooks are off. Run: git config core.hooksPath .githooks")
 
 
 if __name__ == "__main__":

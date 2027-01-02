@@ -48,9 +48,9 @@ import pytest
     ],
 )
 def test_blocks_commands_that_skip_the_hook(command: str) -> None:
-    commits, problem = guard_commit.commit_problem(command)
+    uses_hooks, problem = guard_commit.hook_problem(command)
 
-    assert commits
+    assert uses_hooks
     assert problem
 
 
@@ -80,7 +80,40 @@ def test_blocks_commands_that_skip_the_hook(command: str) -> None:
     ],
 )
 def test_allows_commits_that_run_the_hook(command: str) -> None:
-    assert guard_commit.commit_problem(command) == (True, None)
+    assert guard_commit.hook_problem(command) == (True, None)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git push --no-verify",
+        'git push origin main "--no-verify"',
+        "git push --no-verif -u origin main",
+        "git commit -m x && git push --no-verify",
+        "git -c core.hooksPath=/dev/null push",
+        "git config core.hooksPath /dev/null && git push",
+        'git push "unterminated',
+    ],
+)
+def test_blocks_pushes_that_skip_the_hook(command: str) -> None:
+    uses_hooks, problem = guard_commit.hook_problem(command)
+
+    assert uses_hooks
+    assert problem
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git push",
+        "git push -n",
+        "git push --dry-run -u origin main",
+        "git push origin main # not --no-verify",
+        "git commit -m 'git push --no-verify' && git push",
+    ],
+)
+def test_allows_pushes_that_run_the_hook(command: str) -> None:
+    assert guard_commit.hook_problem(command) == (True, None)
 
 
 @pytest.mark.parametrize(
@@ -95,8 +128,8 @@ def test_allows_commits_that_run_the_hook(command: str) -> None:
         "",
     ],
 )
-def test_ignores_commands_that_do_not_commit(command: str) -> None:
-    assert guard_commit.commit_problem(command) == (False, None)
+def test_ignores_commands_that_do_not_commit_or_push(command: str) -> None:
+    assert guard_commit.hook_problem(command) == (False, None)
 
 
 def run_hook(monkeypatch: pytest.MonkeyPatch, command: str, hooks_path: str) -> int:
@@ -120,6 +153,8 @@ def run_hook(monkeypatch: pytest.MonkeyPatch, command: str, hooks_path: str) -> 
         ("git commit -m x", ".githooks", 0),
         ("git commit -m x", "", 2),
         ("git commit -n", ".githooks", 2),
+        ("git push", ".githooks", 0),
+        ("git push", "", 2),
         ("git status", "", 0),
     ],
 )

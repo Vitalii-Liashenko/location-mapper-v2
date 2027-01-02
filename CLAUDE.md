@@ -21,5 +21,6 @@ uv run pytest
 - New behaviour comes with a test (`tests/unit`, `tests/integration`).
 - `.env` is never committed or read; new variables go to `.env.example` without secret values.
 - Before a commit `.githooks/pre-commit` checks that no `.env` is staged, formats the staged files
-  and runs `ruff`, `mypy`, `pytest`. Do not bypass it with `--no-verify`; fix the cause.
+  and runs `ruff`, `mypy`, unit tests. Before a push `.githooks/pre-push` runs the integration
+  tests (needs Docker). Do not bypass either with `--no-verify`; fix the cause.
 - Changes in `*.py`, `pyproject.toml`, `uv.lock` must be fully staged, otherwise the hook refuses.
