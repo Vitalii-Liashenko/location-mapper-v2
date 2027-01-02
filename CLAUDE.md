@@ -16,6 +16,40 @@ uv run mypy
 uv run pytest
 ```
 
+## Request flow
+
+`POST /api/locations/match` → `api/matching.py` → `MatchingService.match` (`services/matching.py`):
+
+1. `find_candidates`: top `TOP_K` city documents from Chroma, limited to the country if one is given.
+2. The LLM picks cities among them (structured output, an invalid answer is retried once).
+3. City data by ID from PostgreSQL, sorted by confidence.
+4. Only with `doYourBest` and no matches: the LLM suggests variants, each goes through 1–3.
+
+Errors: 400 invalid request, 502 invalid LLM answer, 503 OpenAI unavailable.
+
+## Layers (`src/location_mapper`)
+
+- `api/`: routes, request and response schemas, error bodies. No business logic.
+- `services/`: matching and data loading. No FastAPI.
+- `repositories/`: all SQL. Functions take a connection, the caller owns the transaction.
+- `llm/`: prompts, answer models, model calls. `vectorstore/`: Chroma client.
+- `loaders/`: CSV parsing. `domain/`: plain dataclasses, no imports from other layers.
+- `dependencies.py` wires the objects; services get them as arguments, so tests pass fakes.
+
+The app does not read the `country` table yet; keep it. City vectors are loaded from the CSV file.
+
+## Paid commands
+
+These call OpenAI; ask the user before running one:
+
+- `POST /api/locations/match` on a running app;
+- `POST /admin/api/vector-db/load/cities`: embeddings for all 48,059 cities;
+- `uv run python scripts/evaluate.py` (app running, data loaded);
+- `uv run --env-file .env python scripts/evaluate_langsmith.py` (databases up, data loaded).
+
+Run an evaluation (`tests/evaluation/README.md`) after changing prompts, models or their parameters,
+city document text, candidate search or answer processing: unit tests do not measure match quality.
+
 ## Rules
 
 - New behaviour comes with a test (`tests/unit`, `tests/integration`).

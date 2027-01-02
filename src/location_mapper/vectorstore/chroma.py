@@ -2,7 +2,6 @@ from urllib.parse import urlsplit
 
 import chromadb
 from chromadb.api import ClientAPI
-from chromadb.api.models.Collection import Collection
 from chromadb.config import Settings as ChromaSettings
 from langchain_chroma import Chroma
 from langchain_core.embeddings import Embeddings
@@ -21,11 +20,6 @@ def create_client(url: str) -> ClientAPI:
         ssl=ssl,
         settings=ChromaSettings(anonymized_telemetry=False),
     )
-
-
-def ensure_collection(client: ClientAPI) -> Collection:
-    # The app computes embeddings, so Chroma's built-in function is not needed
-    return client.get_or_create_collection(COLLECTION_NAME, embedding_function=None)
 
 
 def create_vector_store(url: str, embeddings: Embeddings) -> Chroma:
