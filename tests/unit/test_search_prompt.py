@@ -1,6 +1,25 @@
-from langchain_core.documents import Document
+import json
 
-from location_mapper.llm.prompts import build_search_messages
+import pytest
+from langchain_core.documents import Document
+from pydantic import BaseModel
+
+from location_mapper.llm.models import SearchResponse, VariantsResponse
+from location_mapper.llm.prompts import SEARCH_PROMPT, VARIANTS_PROMPT, build_search_messages
+
+
+@pytest.mark.parametrize(
+    ("prompt", "schema"), [(SEARCH_PROMPT, SearchResponse), (VARIANTS_PROMPT, VariantsResponse)]
+)
+def test_example_in_prompt_is_a_valid_answer(prompt: str, schema: type[BaseModel]) -> None:
+    example = prompt.split("Example of response:")[1].lstrip()
+    # The search prompt goes on after the example
+    parsed, _ = json.JSONDecoder().raw_decode(example)
+
+    answer = schema.model_validate(parsed, strict=True)
+
+    # Every key of the example is one the model class reads
+    assert answer.model_dump(by_alias=True) == parsed
 
 
 def test_prompt_contains_candidates_and_query() -> None:

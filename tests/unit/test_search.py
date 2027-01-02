@@ -20,7 +20,7 @@ def no_names(name: str, country_iso2_code: str | None, limit: int) -> list[City]
     ("country", "expected"),
     [(None, "Location 'Kyiv'"), ("UA", "Location 'Kyiv' in country 'UA'")],
 )
-def test_query_matches_java_format(country: str | None, expected: str) -> None:
+def test_query_names_the_location_and_country(country: str | None, expected: str) -> None:
     assert build_query("Kyiv", country) == expected
 
 
