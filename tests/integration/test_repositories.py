@@ -1,12 +1,16 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from typing import Any
 
+from langchain_core.embeddings import DeterministicFakeEmbedding
+from langchain_core.vectorstores import InMemoryVectorStore
 from sqlalchemy import Engine, event, text
 
 from location_mapper.domain.models import City, Country
-from location_mapper.repositories.cities import get_cities_by_ids, save_cities
+from location_mapper.repositories.cities import find_cities_by_name, get_cities_by_ids, save_cities
 from location_mapper.repositories.countries import save_countries
+from location_mapper.services.matching import find_candidates
 
 
 def city(city_id: int, name: str = "Kyiv", lat: str = "50.45") -> City:
@@ -89,3 +93,32 @@ def test_get_cities_by_ids_skips_unknown(migrated_engine: Engine) -> None:
 
         assert get_cities_by_ids(connection, [1, 2]) == {1: city}
         assert get_cities_by_ids(connection, []) == {}
+
+
+def test_cities_are_found_by_either_name_ignoring_case(migrated_engine: Engine) -> None:
+    kyiv = City(1, "Київ", "Kyiv", "UA", "50.45", "30.52")
+    with migrated_engine.begin() as connection:
+        save_cities(connection, [kyiv, city(2, "Kyivske")])
+
+    with migrated_engine.connect() as connection:
+        for name in ("KYIV", "київ", " Kyiv "):
+            assert find_cities_by_name(connection, name, None, limit=20) == [kyiv]
+        assert find_cities_by_name(connection, "Kyiv\0", None, limit=20) == []
+
+
+def test_all_namesakes_become_candidates_within_the_country(migrated_engine: Engine) -> None:
+    namesakes = [city(number, "Springfield") for number in range(1, 13)]
+    abroad = replace(city(13, "Springfield"), country_iso2_code="CA")
+    with migrated_engine.begin() as connection:
+        save_cities(connection, [*namesakes, abroad])
+    store = InMemoryVectorStore(DeterministicFakeEmbedding(size=8))
+
+    def find_by_name(name: str, country_iso2_code: str | None, limit: int) -> list[City]:
+        with migrated_engine.connect() as connection:
+            return find_cities_by_name(connection, name, country_iso2_code, limit)
+
+    everywhere = find_candidates(store, find_by_name, "springfield")
+    in_ukraine = find_candidates(store, find_by_name, "Springfield", "ua")
+
+    assert [document.id for document in everywhere] == [str(number) for number in range(1, 14)]
+    assert [document.id for document in in_ukraine] == [str(number) for number in range(1, 13)]

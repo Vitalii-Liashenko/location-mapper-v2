@@ -21,8 +21,13 @@ from typing import Any
 from langchain_core.vectorstores import VectorStore
 
 from location_mapper.config import get_settings
-from location_mapper.dependencies import get_vector_store
-from location_mapper.services.matching import TOP_K, find_candidates
+from location_mapper.dependencies import find_cities_by_name, get_vector_store
+from location_mapper.services.matching import (
+    EXACT_MATCH_LIMIT,
+    TOP_K,
+    FindCitiesByName,
+    find_candidates,
+)
 
 CASES = Path(__file__).parents[1] / "tests" / "evaluation" / "cases.json"
 
@@ -57,9 +62,13 @@ def recall_at_k(case: dict[str, Any], candidate_ids: Iterable[int]) -> float | N
     return _share(_by_id(case["expectedCities"]).keys(), set(candidate_ids))
 
 
-def candidate_ids(store: VectorStore, request: dict[str, Any]) -> list[int]:
+def candidate_ids(
+    store: VectorStore, find_by_name: FindCitiesByName, request: dict[str, Any]
+) -> list[int]:
     location = request["location"]
-    candidates = find_candidates(store, location["locationName"], location.get("countryIso2Code"))
+    candidates = find_candidates(
+        store, find_by_name, location["locationName"], location.get("countryIso2Code")
+    )
     return [int(document.id) for document in candidates if document.id]
 
 
@@ -99,7 +108,9 @@ def _post(url: str, payload: Any) -> tuple[int, Any]:
 def _run_case(url: str, store: VectorStore, case: dict[str, Any]) -> dict[str, Any]:
     status, body = _post(url, case["request"])
     # Invalid requests and cases with no expected city have nothing to search for
-    candidates = candidate_ids(store, case["request"]) if case["expectedCities"] else []
+    candidates = []
+    if case["expectedCities"]:
+        candidates = candidate_ids(store, find_cities_by_name, case["request"])
     return {
         "id": case["id"],
         "problems": problems(case, status, body),
@@ -144,6 +155,7 @@ def main() -> int:
             "chatTemperature": settings.chat_temperature,
             "embeddingModel": settings.embedding_model,
             "topK": TOP_K,
+            "exactMatchLimit": EXACT_MATCH_LIMIT,
             "passed": passed,
             "total": len(cases),
             **mean,

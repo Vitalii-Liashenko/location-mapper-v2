@@ -4,11 +4,12 @@
   "chatTemperature": 0.2,
   "embeddingModel": "text-embedding-3-small",
   "topK": 5,
-  "passed": 16,
+  "exactMatchLimit": 20,
+  "passed": 21,
   "total": 23,
-  "recall": 0.807,
+  "recall": 0.971,
   "precision": 0.971,
-  "recallAtK": 0.807,
+  "recallAtK": 0.971,
   "cases": [
     {
       "id": "simple-kyiv",
@@ -63,80 +64,38 @@
     },
     {
       "id": "ambiguous-springfield",
-      "problems": [
-        "missing Springfield CA 1124000696",
-        "missing Springfield US 1840006039",
-        "missing Springfield US 1840009517",
-        "missing Springfield US 1840009904",
-        "missing Springfield US 1840021263",
-        "missing Springfield US 1840056368",
-        "missing Springfield US 1840147258"
-      ],
-      "recall": 0.4166666666666667,
+      "problems": [],
+      "recall": 1.0,
       "precision": 1.0,
-      "recallAtK": 0.4166666666666667
+      "recallAtK": 1.0
     },
     {
       "id": "ambiguous-san-jose",
-      "problems": [
-        "missing San Jose PH 1608000478",
-        "missing San Jose PH 1608138574",
-        "missing San Jose PH 1608353630",
-        "missing San Jose PH 1608355709",
-        "missing San Jose PH 1608435522",
-        "missing San Jose PH 1608586571",
-        "missing San Jose PH 1608706852",
-        "missing San Jose PH 1608912746",
-        "missing San Jose UY 1858927597"
-      ],
-      "recall": 0.35714285714285715,
+      "problems": [],
+      "recall": 1.0,
       "precision": 1.0,
-      "recallAtK": 0.35714285714285715
+      "recallAtK": 1.0
     },
     {
       "id": "ambiguous-san-fernando",
-      "problems": [
-        "missing San Fernando AR 1032726549",
-        "missing San Fernando CO 1170368411",
-        "missing San Fernando MX 1484329029",
-        "missing San Fernando MX 1484830415",
-        "missing San Fernando NI 1558217254",
-        "missing San Fernando PH 1608073409",
-        "missing San Fernando PH 1608187766",
-        "missing San Fernando PH 1608257172",
-        "missing San Fernando PH 1608341558",
-        "missing San Fernando PH 1608635527",
-        "missing San Fernando PH 1608719636",
-        "missing San Fernando PH 1608862124",
-        "missing San Fernando TT 1780361077"
-      ],
-      "recall": 0.2777777777777778,
+      "problems": [],
+      "recall": 1.0,
       "precision": 1.0,
-      "recallAtK": 0.2777777777777778
+      "recallAtK": 1.0
     },
     {
       "id": "ambiguous-springfield-us",
-      "problems": [
-        "missing Springfield US 1840006039",
-        "missing Springfield US 1840009517",
-        "missing Springfield US 1840009904",
-        "missing Springfield US 1840015273",
-        "missing Springfield US 1840021263",
-        "missing Springfield US 1840147258"
-      ],
-      "recall": 0.45454545454545453,
+      "problems": [],
+      "recall": 1.0,
       "precision": 1.0,
-      "recallAtK": 0.45454545454545453
+      "recallAtK": 1.0
     },
     {
       "id": "ambiguous-san-fernando-ph",
-      "problems": [
-        "missing San Fernando PH 1608635527",
-        "missing San Fernando PH 1608862124"
-      ],
-      "recall": 0.7142857142857143,
+      "problems": [],
+      "recall": 1.0,
       "precision": 1.0,
-      "recallAtK": 0.7142857142857143
+      "recallAtK": 1.0
     },
     {
       "id": "typo-kharkiv",

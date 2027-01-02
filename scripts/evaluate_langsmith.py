@@ -14,9 +14,9 @@ from fastapi.testclient import TestClient
 from langsmith import Client
 
 from location_mapper.config import get_settings
-from location_mapper.dependencies import get_vector_store
+from location_mapper.dependencies import find_cities_by_name, get_vector_store
 from location_mapper.main import app
-from location_mapper.services.matching import TOP_K
+from location_mapper.services.matching import EXACT_MATCH_LIMIT, TOP_K
 
 DATASET = "location-mapper-cases"
 
@@ -86,7 +86,9 @@ def main() -> None:
         body = response.json() if response.status_code == 200 else None
         # An invalid request has no location to search for
         valid = response.status_code != 400
-        candidates = candidate_ids(get_vector_store(), inputs) if valid else []
+        candidates = []
+        if valid:
+            candidates = candidate_ids(get_vector_store(), find_cities_by_name, inputs)
         return {"status": response.status_code, "body": body, "candidateIds": candidates}
 
     client.evaluate(
@@ -100,6 +102,7 @@ def main() -> None:
             "chat_temperature": settings.chat_temperature,
             "embedding_model": settings.embedding_model,
             "top_k": TOP_K,
+            "exact_match_limit": EXACT_MATCH_LIMIT,
         },
         max_concurrency=4,
     )

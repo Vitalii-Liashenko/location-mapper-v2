@@ -14,12 +14,12 @@ necessarily a regression.
 
 - recall: share of the expected cities that were matched;
 - precision: share of the matched cities that were expected;
-- recall@k: share of the expected cities among the `TOP_K` candidates of the search, before the
-  LLM. The script runs this search itself, so it needs the same settings as the app.
+- recall@k: share of the expected cities among the candidates of the search, before the LLM:
+  exact name matches from PostgreSQL and the `TOP_K` closest documents. The script runs this
+  search itself, so it needs the same settings as the app.
 
 The summary is the mean over the cases that have the metric: recall and recall@k are undefined
-when no city is expected, precision when nothing is matched. With `TOP_K` candidates, recall@k
-of a name shared by more cities cannot reach 1.
+when no city is expected, precision when nothing is matched.
 
 ## Baseline
 

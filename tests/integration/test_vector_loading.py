@@ -55,4 +55,6 @@ def test_loads_all_cities_across_batches(store: Chroma, tmp_path: Path) -> None:
 def test_search_is_limited_to_country(store: Chroma, country: str, expected: list[str]) -> None:
     VectorLoadingService(store, DATA / "test_worldcities.csv").load_cities()
 
-    assert [document.id for document in find_candidates(store, "London", country)] == expected
+    candidates = find_candidates(store, lambda *_: [], "London", country)
+
+    assert [document.id for document in candidates] == expected

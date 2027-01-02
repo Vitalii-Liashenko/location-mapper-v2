@@ -11,14 +11,18 @@ from location_mapper.domain.models import City, MatchedCity
 from location_mapper.llm.chains import ask
 from location_mapper.llm.models import CityMatch, SearchResponse, VariantsResponse
 from location_mapper.llm.prompts import build_search_messages, build_variants_messages
-from location_mapper.services.embedding import COUNTRY_CODE_METADATA_KEY
+from location_mapper.services.embedding import COUNTRY_CODE_METADATA_KEY, to_document
 
 logger = logging.getLogger(__name__)
 
 TOP_K = 5
 MAX_VARIANTS = 5
+# Above the number of cities that share the most common name (San Fernando, 18)
+EXACT_MATCH_LIMIT = 20
 
 FindCities = Callable[[Iterable[int]], dict[int, City]]
+# Name, country code, limit
+FindCitiesByName = Callable[[str, str | None, int], list[City]]
 
 
 def build_query(location_name: str, country_iso2_code: str | None = None) -> str:
@@ -28,16 +32,34 @@ def build_query(location_name: str, country_iso2_code: str | None = None) -> str
     return query
 
 
-def _without_store(inputs: dict[str, Any]) -> dict[str, Any]:
-    """The store is a client object, not an input worth showing in a trace."""
-    return {name: value for name, value in inputs.items() if name != "store"}
+def _without_clients(inputs: dict[str, Any]) -> dict[str, Any]:
+    """The store and the lookup function are not inputs worth showing in a trace."""
+    clients = ("store", "find_by_name")
+    return {name: value for name, value in inputs.items() if name not in clients}
 
 
-@traceable(run_type="retriever", process_inputs=_without_store)
+@traceable(run_type="retriever", process_inputs=_without_clients)
 def find_candidates(
-    store: VectorStore, location_name: str, country_iso2_code: str | None = None
+    store: VectorStore,
+    find_by_name: FindCitiesByName,
+    location_name: str,
+    country_iso2_code: str | None = None,
 ) -> list[Document]:
-    """Top `TOP_K` city documents with no similarity threshold; a country code limits them to it."""
+    """Documents of the cities with exactly this name, then the closest ones in the vector store.
+
+    Each city once: up to `EXACT_MATCH_LIMIT` by name and up to `TOP_K` by similarity, which has
+    no threshold. A country code limits both searches to the country.
+    """
+    named = find_by_name(location_name, country_iso2_code, EXACT_MATCH_LIMIT)
+    exact = [to_document(city) for city in named]
+    exact_ids = {document.id for document in exact}
+    similar = _similar_documents(store, location_name, country_iso2_code)
+    return exact + [document for document in similar if document.id not in exact_ids]
+
+
+def _similar_documents(
+    store: VectorStore, location_name: str, country_iso2_code: str | None
+) -> list[Document]:
     query = build_query(location_name, country_iso2_code)
     if not country_iso2_code:
         return store.similarity_search(query, k=TOP_K)
@@ -49,10 +71,17 @@ def find_candidates(
 class MatchingService:
     """Candidate search → LLM choice → city data from PostgreSQL. Requests are independent."""
 
-    def __init__(self, store: VectorStore, chat_model: BaseChatModel, find_cities: FindCities):
+    def __init__(
+        self,
+        store: VectorStore,
+        chat_model: BaseChatModel,
+        find_cities: FindCities,
+        find_by_name: FindCitiesByName,
+    ):
         self._store = store
         self._chat_model = chat_model
         self._find_cities = find_cities
+        self._find_by_name = find_by_name
 
     @traceable(name="match_location")
     def match(
@@ -68,7 +97,9 @@ class MatchingService:
 
     def _search(self, location_name: str, country_iso2_code: str | None) -> list[MatchedCity]:
         query = build_query(location_name, country_iso2_code)
-        candidates = find_candidates(self._store, location_name, country_iso2_code)
+        candidates = find_candidates(
+            self._store, self._find_by_name, location_name, country_iso2_code
+        )
         if not candidates:
             # Without context the LLM could only invent a cityId
             return []

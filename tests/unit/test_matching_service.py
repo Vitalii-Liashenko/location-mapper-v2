@@ -41,6 +41,16 @@ def find_cities(ids: Iterable[int]) -> dict[int, City]:
     return {city_id: CITIES[city_id] for city_id in ids if city_id in CITIES}
 
 
+def find_by_name(name: str, country_iso2_code: str | None, limit: int) -> list[City]:
+    found = [
+        city
+        for city in CITIES.values()
+        if name.lower() in (city.name.lower(), city.name_ascii.lower())
+        and country_iso2_code in (None, city.country_iso2_code)
+    ]
+    return found[:limit]
+
+
 def make_service(llm: FakeLlm, cities: FindCities = find_cities) -> MatchingService:
     store = FakeStore(DeterministicFakeEmbedding(size=8))
     store.add_texts(
@@ -48,7 +58,7 @@ def make_service(llm: FakeLlm, cities: FindCities = find_cities) -> MatchingServ
         metadatas=[{"countryIso2Code": "UA"}, {"countryIso2Code": "BR"}],
         ids=["1", "2"],
     )
-    return MatchingService(store, llm, cities)
+    return MatchingService(store, llm, cities, find_by_name)
 
 
 def test_matches_are_sorted_by_confidence_and_get_city_data() -> None:

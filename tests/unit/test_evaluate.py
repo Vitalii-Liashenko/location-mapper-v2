@@ -9,6 +9,8 @@ from evaluate import CASES, averages, candidate_ids, match_metrics, problems, re
 from langchain_core.documents import Document
 from langchain_core.vectorstores import VectorStore
 
+from location_mapper.services.matching import EXACT_MATCH_LIMIT
+
 IDS = {"Kyiv": 1, "Lviv": 2, "Odesa": 3}
 CITIES_CSV = Path(__file__).parents[2] / "data" / "worldcities.csv"
 
@@ -88,7 +90,10 @@ def test_candidate_search_uses_the_requested_country() -> None:
     store.similarity_search.return_value = [Document(id=str(i), page_content="") for i in (1, 2)]
     request = {"location": {"locationName": "Kyiv", "countryIso2Code": "ua"}}
 
-    assert candidate_ids(store, request) == [1, 2]
+    find_by_name = MagicMock(return_value=[])
+
+    assert candidate_ids(store, find_by_name, request) == [1, 2]
+    assert find_by_name.call_args.args == ("Kyiv", "ua", EXACT_MATCH_LIMIT)
     assert store.similarity_search.call_args.kwargs["filter"] == {"countryIso2Code": "UA"}
 
 
