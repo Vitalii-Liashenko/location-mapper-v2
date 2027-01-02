@@ -2,7 +2,7 @@ services:
   postgres:
     image: postgres:15
     ports:
-      - "${POSTGRES_PUBLISH_PORT:-5433}:5432"
+      - "127.0.0.1:${POSTGRES_PUBLISH_PORT:-5433}:5432"
     environment:
       POSTGRES_USER: ${DB_USERNAME:-dev}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-dev}
@@ -18,7 +18,7 @@ services:
   chromadb:
     image: chromadb/chroma:1.5.9
     ports:
-      - "${CHROMA_PUBLISH_PORT:-8002}:8000"
+      - "127.0.0.1:${CHROMA_PUBLISH_PORT:-8002}:8000"
     volumes:
       - chroma-data:/data
 

@@ -36,9 +36,9 @@ uv run location-mapper                # applies migrations, then http://localhos
 
 ## Tracing with LangSmith
 
-Optional. Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `.env` (the other `LANGSMITH_*`
-variables are in `.env.example`; `LANGSMITH_ENDPOINT` must match the region of your account).
-LangSmith reads them from the process environment, not from `.env`, so start the app with:
+Optional and off by default. Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` in `.env`
+(the other `LANGSMITH_*` variables are in `.env.example`; `LANGSMITH_ENDPOINT` must match the
+region of your account). LangSmith reads them from the process environment, not from `.env`, so start the app with:
 
 ```bash
 uv run --env-file .env location-mapper
@@ -86,8 +86,8 @@ Priority: environment variable, then `.env`, then `config.toml`.
 | Setting | Default | Purpose |
 |---|---|---|
 | `app_host`, `app_port` | `127.0.0.1`, `8082` | App address |
-| `db_host`, `db_port`, `db_name` | `localhost`, `5433`, `location_mapper` | PostgreSQL |
-| `chroma_url` | `http://localhost:8002` | Chroma |
+| `db_host`, `db_port`, `db_name` | `127.0.0.1`, `5433`, `location_mapper` | PostgreSQL |
+| `chroma_url` | `http://127.0.0.1:8002` | Chroma |
 | `chat_model` | `gpt-4o-mini` | Chat model |
 | `chat_temperature`, `chat_max_tokens`, `chat_timeout_seconds` | `0.2`, `2000`, `60` | Chat parameters |
 | `embedding_model` | `text-embedding-3-small` | Embedding model; after changing it, load the vectors into a new collection |
@@ -95,6 +95,8 @@ Priority: environment variable, then `.env`, then `config.toml`.
 | `DB_USERNAME`, `DB_PASSWORD`, `OPENAI_API_KEY` | none | `.env` or environment only |
 
 PostgreSQL listens on port 5433 and Chroma on 8002, to avoid clashing with default installations.
+Both are published on `127.0.0.1` only, so other machines cannot reach them. Use that address
+rather than `localhost` to connect: on Windows `localhost` tries `::1` first and waits two seconds.
 In Compose the published ports can be changed with `APP_PUBLISH_PORT`, `POSTGRES_PUBLISH_PORT`,
 `CHROMA_PUBLISH_PORT`. Database addresses inside Compose are set in `docker-compose.yml` and do
 not depend on `.env`.
