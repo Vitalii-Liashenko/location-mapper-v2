@@ -78,6 +78,20 @@ Errors share one body format (`timestamp`, `status`, `error`, `path`):
 - 502: the model gave an invalid answer twice;
 - 503: OpenAI is unavailable (timeout, network, rate limit, server error).
 
+## Health and logs
+
+`GET /health` checks PostgreSQL and Chroma, without calling OpenAI:
+
+```bash
+curl http://localhost:8082/health
+# {"status":"ok","checks":{"postgres":"ok","chroma":"ok"}}
+```
+
+It answers 200 when both are available, otherwise 503 with `unavailable` next to the failed one.
+In Docker Compose it is the healthcheck of the app (`docker compose --profile app ps`).
+
+The app logs to stderr, its own messages from INFO and libraries from WARNING (see `alembic.ini`).
+
 ## Configuration
 
 Non-secret settings are in `config.toml`, secrets in `.env`.

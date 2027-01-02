@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from openai import APIConnectionError, InternalServerError, RateLimitError
 
-from location_mapper.api import admin, matching
+from location_mapper.api import admin, health, matching
 from location_mapper.api.errors import (
     llm_response_error_handler,
     openai_unavailable_handler,
@@ -22,6 +22,7 @@ for unavailable in (APIConnectionError, RateLimitError, InternalServerError):
     app.add_exception_handler(unavailable, openai_unavailable_handler)  # type: ignore[arg-type]
 app.include_router(matching.router)
 app.include_router(admin.router)
+app.include_router(health.router)
 
 
 def run() -> None:

@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -43,5 +44,22 @@ def test_run_migrates_database_before_serving(
     try:
         run()
         assert {"country", "city"} <= set(tables_at_server_start)
+    finally:
+        command.downgrade(alembic_config, "base")
+
+
+def test_app_logs_info_after_the_migrations(
+    alembic_config: Config,
+    settings_for_container: None,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(uvicorn, "run", lambda *args, **kwargs: None)
+    logging.getLogger("location_mapper").setLevel(logging.NOTSET)
+
+    try:
+        run()
+        logging.getLogger("location_mapper.services").info("visible message")
+        assert "visible message" in capsys.readouterr().err
     finally:
         command.downgrade(alembic_config, "base")

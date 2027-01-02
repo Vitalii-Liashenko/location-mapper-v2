@@ -8,11 +8,13 @@ from sqlalchemy import Engine, create_engine
 from location_mapper.config import get_settings
 from location_mapper.domain.models import City
 from location_mapper.llm.chains import create_chat_model
+from location_mapper.repositories import health as health_repository
 from location_mapper.repositories.cities import get_cities_by_ids
 from location_mapper.services.data_loading import DataLoadingService
 from location_mapper.services.embedding import VectorLoadingService
+from location_mapper.services.health import HealthChecks
 from location_mapper.services.matching import MatchingService
-from location_mapper.vectorstore.chroma import create_vector_store
+from location_mapper.vectorstore.chroma import create_vector_store, ping
 
 
 @lru_cache
@@ -31,6 +33,16 @@ def get_vector_store() -> Chroma:
 def find_cities(ids: Iterable[int]) -> dict[int, City]:
     with get_engine().connect() as connection:
         return get_cities_by_ids(connection, ids)
+
+
+def ping_postgres() -> None:
+    with get_engine().connect() as connection:
+        health_repository.ping(connection)
+
+
+def get_health_checks() -> HealthChecks:
+    # Built without the embeddings client: the check must not depend on OpenAI
+    return {"postgres": ping_postgres, "chroma": lambda: ping(get_settings().chroma_url)}
 
 
 @lru_cache

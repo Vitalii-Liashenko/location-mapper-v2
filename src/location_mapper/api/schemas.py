@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
@@ -44,3 +44,8 @@ class LocationMatchResponse(CamelModel):
     model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
 
     matches: list[LocationMatch]
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok", "unavailable"]
+    checks: dict[str, Literal["ok", "unavailable"]]

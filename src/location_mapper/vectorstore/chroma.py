@@ -22,6 +22,11 @@ def create_client(url: str) -> ClientAPI:
     )
 
 
+def ping(url: str) -> None:
+    """Raises when the server cannot be reached."""
+    create_client(url).heartbeat()
+
+
 def create_vector_store(url: str, embeddings: Embeddings) -> Chroma:
     return Chroma(
         client=create_client(url),

@@ -25,7 +25,8 @@ uv run pytest
 3. City data by ID from PostgreSQL, each city once, sorted by confidence.
 4. Only with `doYourBest` and no matches: up to 5 LLM-suggested variants go through 1–3.
 
-Errors: 400 invalid request, 502 invalid LLM answer, 503 OpenAI unavailable.
+Errors: 400 invalid request, 502 invalid LLM answer, 503 OpenAI unavailable. `GET /health` checks
+PostgreSQL and Chroma only. Logging is set up by `alembic.ini` (app: INFO); never log secrets.
 
 ## Layers (`src/location_mapper`)
 

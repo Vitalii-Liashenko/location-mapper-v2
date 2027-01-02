@@ -43,6 +43,18 @@ services:
       LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-location-mapper}
       # An empty value is not the same as unset for LangSmith, hence the default
       LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
+    healthcheck:
+      # The slim image has no curl; urlopen fails on 503
+      test:
+        - CMD
+        - /app/.venv/bin/python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8082/health")
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      # Failures while the migrations run do not count
+      start_period: 30s
     depends_on:
       postgres:
         condition: service_healthy
