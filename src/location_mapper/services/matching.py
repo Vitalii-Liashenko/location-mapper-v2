@@ -16,6 +16,7 @@ from location_mapper.services.embedding import COUNTRY_CODE_METADATA_KEY
 logger = logging.getLogger(__name__)
 
 TOP_K = 5
+MAX_VARIANTS = 5
 
 FindCities = Callable[[Iterable[int]], dict[int, City]]
 
@@ -72,10 +73,11 @@ class MatchingService:
             # Without context the LLM could only invent a cityId
             return []
         messages = build_search_messages(query, candidates)
-        return self._with_cities(ask(self._chat_model, messages, SearchResponse).matches)
+        matches = ask(self._chat_model, messages, SearchResponse).matches
+        return self._with_cities(_among_candidates(matches, candidates))
 
     def _with_cities(self, matches: list[CityMatch]) -> list[MatchedCity]:
-        """Adds city data and sorts by descending confidence.
+        """Adds city data; each city once, sorted by descending confidence.
 
         Matches with an ID that is not in the database are dropped.
         """
@@ -85,11 +87,13 @@ class MatchingService:
         unknown = sorted({match.city_id for match in matches} - cities.keys())
         if unknown:
             logger.warning("LLM returned unknown city IDs: %s", unknown)
-        return [
-            MatchedCity(cities[match.city_id], match.confidence)
-            for match in sorted(matches, key=lambda match: match.confidence, reverse=True)
-            if match.city_id in cities
-        ]
+        return _best_per_city(
+            [
+                MatchedCity(cities[match.city_id], match.confidence)
+                for match in matches
+                if match.city_id in cities
+            ]
+        )
 
     def _search_variants(
         self, location_name: str, country_iso2_code: str | None
@@ -99,11 +103,20 @@ class MatchingService:
         variants = ask(self._chat_model, build_variants_messages(query), VariantsResponse).variants
         found = [
             item
-            for variant in variants
+            for variant in variants[:MAX_VARIANTS]
             # The requested country beats the LLM guess, otherwise the filter could be bypassed
             for item in self._search(variant.city, country_iso2_code or variant.country_iso2_code)
         ]
         return _best_per_city(found)
+
+
+def _among_candidates(matches: list[CityMatch], candidates: list[Document]) -> list[CityMatch]:
+    """Drops cities the LLM was not given, which also keeps the country filter."""
+    candidate_ids = {int(document.id) for document in candidates if document.id}
+    foreign = sorted({match.city_id for match in matches} - candidate_ids)
+    if foreign:
+        logger.warning("LLM returned city IDs that are not candidates: %s", foreign)
+    return [match for match in matches if match.city_id in candidate_ids]
 
 
 def _best_per_city(found: list[MatchedCity]) -> list[MatchedCity]:

@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterable
 from typing import Any
 
@@ -11,7 +12,7 @@ from langchain_core.messages import BaseMessage
 from location_mapper.dependencies import get_matching_service
 from location_mapper.domain.models import City
 from location_mapper.main import app
-from location_mapper.services.matching import MatchingService
+from location_mapper.services.matching import MAX_VARIANTS, FindCities, MatchingService
 
 CITIES = {
     1: City(1, "Київ", "Kyiv", "UA", "50.4500", "30.5233"),
@@ -40,13 +41,14 @@ def find_cities(ids: Iterable[int]) -> dict[int, City]:
     return {city_id: CITIES[city_id] for city_id in ids if city_id in CITIES}
 
 
-def make_service(llm: FakeLlm) -> MatchingService:
+def make_service(llm: FakeLlm, cities: FindCities = find_cities) -> MatchingService:
     store = FakeStore(DeterministicFakeEmbedding(size=8))
     store.add_texts(
         ["id=1, name=Kyiv", "id=2, name=Sao Paulo"],
         metadatas=[{"countryIso2Code": "UA"}, {"countryIso2Code": "BR"}],
+        ids=["1", "2"],
     )
-    return MatchingService(store, llm, find_cities)
+    return MatchingService(store, llm, cities)
 
 
 def test_matches_are_sorted_by_confidence_and_get_city_data() -> None:
@@ -56,13 +58,13 @@ def test_matches_are_sorted_by_confidence_and_get_city_data() -> None:
         ]
     )
 
-    matched = make_service(llm).match("Kyiv", "UA")
+    matched = make_service(llm).match("Kyiv")
 
     assert [(item.city, item.confidence) for item in matched] == [
         (CITIES[2], 0.8),
         (CITIES[1], 0.7),
     ]
-    assert llm.prompts[0].endswith("Question: Location 'Kyiv' in country 'UA'\n")
+    assert llm.prompts[0].endswith("Question: Location 'Kyiv'\n")
 
 
 def test_unknown_city_id_from_llm_is_skipped() -> None:
@@ -84,6 +86,48 @@ def test_only_unknown_ids_count_as_nothing_found() -> None:
     matched = make_service(llm).match("Kyiv", do_your_best=True)
 
     assert [item.city.id for item in matched] == [1]
+
+
+def test_candidate_missing_from_the_database_is_skipped() -> None:
+    llm = FakeLlm(responses=[KYIV])
+
+    assert make_service(llm, lambda ids: {}).match("Kyiv") == []
+
+
+def test_city_outside_the_country_filter_is_dropped(caplog: pytest.LogCaptureFixture) -> None:
+    llm = FakeLlm(
+        responses=[
+            '{"matches": [{"cityId": 2, "confidence": 0.9}, {"cityId": 1, "confidence": 0.8}]}'
+        ]
+    )
+
+    matched = make_service(llm).match("Kyiv", "UA")
+
+    assert [item.city.id for item in matched] == [1]
+    assert "not candidates: [2]" in caplog.text
+
+
+def test_duplicated_id_is_returned_once_with_the_highest_confidence() -> None:
+    llm = FakeLlm(
+        responses=[
+            '{"matches": [{"cityId": 1, "confidence": 0.4}, {"cityId": 1, "confidence": 0.9}]}'
+        ]
+    )
+
+    matched = make_service(llm).match("Kyiv")
+
+    assert [(item.city.id, item.confidence) for item in matched] == [(1, 0.9)]
+
+
+def test_only_max_variants_are_searched() -> None:
+    variants = json.dumps({"variants": [{"city": f"City {number}"} for number in range(10)]})
+    llm = FakeLlm(responses=[NOTHING, variants, *[NOTHING] * 10])
+
+    make_service(llm).match("Mother of cities", do_your_best=True)
+
+    searched = llm.prompts[2:]
+    assert len(searched) == MAX_VARIANTS == 5
+    assert searched[-1].endswith("Question: Location 'City 4'\n")
 
 
 @pytest.mark.parametrize(("answer", "do_your_best"), [(KYIV, True), (NOTHING, False)])
@@ -158,7 +202,9 @@ def test_variants_are_searched_only_in_requested_country() -> None:
 def test_variant_results_are_deduplicated_and_sorted_by_confidence() -> None:
     first = '{"matches": [{"cityId": 2, "confidence": 0.4}, {"cityId": 1, "confidence": 0.6}]}'
     second = '{"matches": [{"cityId": 2, "confidence": 0.95}]}'
-    llm = FakeLlm(responses=[NOTHING, VARIANTS, first, second])
+    # Without a country in the variants both searches see both cities
+    variants = '{"variants": [{"city": "Kyiv"}, {"city": "Sao Paulo"}]}'
+    llm = FakeLlm(responses=[NOTHING, variants, first, second])
 
     matched = make_service(llm).match("Mother of cities", do_your_best=True)
 

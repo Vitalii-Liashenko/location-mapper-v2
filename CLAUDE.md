@@ -21,9 +21,9 @@ uv run pytest
 `POST /api/locations/match` → `api/matching.py` → `MatchingService.match` (`services/matching.py`):
 
 1. `find_candidates`: top `TOP_K` city documents from Chroma, limited to the country if one is given.
-2. The LLM picks cities among them (structured output, an invalid answer is retried once).
-3. City data by ID from PostgreSQL, sorted by confidence.
-4. Only with `doYourBest` and no matches: the LLM suggests variants, each goes through 1–3.
+2. The LLM picks among them (structured output, one retry); IDs outside them are dropped.
+3. City data by ID from PostgreSQL, each city once, sorted by confidence.
+4. Only with `doYourBest` and no matches: up to 5 LLM-suggested variants go through 1–3.
 
 Errors: 400 invalid request, 502 invalid LLM answer, 503 OpenAI unavailable.
 
